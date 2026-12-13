@@ -1,4 +1,4 @@
-//placeholder
+// placeholder
 #include <stdio.h>
 
 int main(void) {
