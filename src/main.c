@@ -4,7 +4,7 @@
 #include <errno.h>
 
 // allocates a string in the heap which caller has to free
-static char* open_file(char* filename) {
+static char* read_file(const char* filename) {
     // open file
     FILE* fptr = fopen(filename, "r");
 
@@ -70,8 +70,8 @@ int main(int argc, char* argv[]) {
         return 64;
     }
 
-    // open file
-    char* data = open_file(argv[1]);
+    // read file
+    char* data = read_file(argv[1]);
 
     // placeholder print
     printf("%s", data);
