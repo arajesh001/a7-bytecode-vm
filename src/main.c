@@ -5,25 +5,28 @@
 
 // allocates a string in the heap which caller has to free
 static char* read_file(const char* filename) {
+
+    // initalize to be safe
+    char* data = NULL;
+
     // open file
     FILE* fptr = fopen(filename, "r");
 
     // check if it exists
     if (fptr == NULL) {
         fprintf(stderr, "a7: %s: %s\n", filename, strerror(errno));
-        exit(74);
+        return NULL;
     }
 
     // alloc init arr
     size_t capacity = 100;
     size_t size = 0;
-    char* data = malloc(capacity);
+    data = malloc(capacity);
 
     // check malloc succeeded
     if (data == NULL) {
         fprintf(stderr, "a7: malloc: %s\n", strerror(errno));
-        fclose(fptr);
-        exit(74);
+        goto fail;
     }
 
     // write into dynamic arr
@@ -37,9 +40,7 @@ static char* read_file(const char* filename) {
             // realloc failed
             if (temp == NULL) {
                 fprintf(stderr, "a7: realloc: %s\n", strerror(errno));
-                free(data);
-                fclose(fptr);
-                exit(74);
+                goto fail;
             }
 
             // realloc and double capacity on size limit
@@ -51,15 +52,19 @@ static char* read_file(const char* filename) {
     // check for read errors
     if (ferror(fptr)) {
         fprintf(stderr, "a7: %s: %s\n", filename, strerror(errno));
-        free(data);
-        fclose(fptr);
-        exit(74);
+        goto fail;
     }
 
     // append null terminator
     data[size] = '\0';
     fclose(fptr);
     return data;
+
+    // if something goes wrong ret NULL
+    fail:
+        free(data);
+        fclose(fptr);
+        return NULL;
 }
 
 int main(int argc, char* argv[]) {
@@ -72,6 +77,11 @@ int main(int argc, char* argv[]) {
 
     // read file
     char* data = read_file(argv[1]);
+
+    // NULL check
+    if (data == NULL) {
+        return 74;
+    }
 
     // placeholder print
     printf("%s", data);
