@@ -3,32 +3,27 @@
 #include <string.h>
 #include <errno.h>
 
-int main(int argc, char* argv[]) {
-
-    // no input file
-    if (argc <= 1) {
-        fprintf(stderr, "a7: Must specify .a7 files to run\n");
-        return 64;
-    }
-
+// allocates a string in the heap which caller has to free
+static char* open_file(char* filename) {
     // open file
-    FILE* fptr = fopen(argv[1], "r");
+    FILE* fptr = fopen(filename, "r");
 
+    // check if it exists
     if (fptr == NULL) {
-        fprintf(stderr, "a7: %s: %s\n", argv[1], strerror(errno));
-        return 74;
+        fprintf(stderr, "a7: %s: %s\n", filename, strerror(errno));
+        exit(74);
     }
 
     // alloc init arr
     size_t capacity = 100;
     size_t size = 0;
-    char* data = malloc(capacity * sizeof(char));
+    char* data = malloc(capacity);
 
     // check malloc succeeded
     if (data == NULL) {
         fprintf(stderr, "a7: malloc: %s\n", strerror(errno));
         fclose(fptr);
-        return 74;
+        exit(74);
     }
 
     // write into dynamic arr
@@ -37,14 +32,14 @@ int main(int argc, char* argv[]) {
 
         // double capacity if full
         if (size == capacity - 1) {
-            char* temp = realloc(data, capacity * 2 * sizeof(char));
+            char* temp = realloc(data, capacity * 2);
 
             // realloc failed
             if (temp == NULL) {
                 fprintf(stderr, "a7: realloc: %s\n", strerror(errno));
                 free(data);
                 fclose(fptr);
-                return 74;
+                exit(74);
             }
 
             // realloc and double capacity on size limit
@@ -55,18 +50,32 @@ int main(int argc, char* argv[]) {
 
     // check for read errors
     if (ferror(fptr)) {
-        fprintf(stderr, "a7: %s: %s\n", argv[1], strerror(errno));
+        fprintf(stderr, "a7: %s: %s\n", filename, strerror(errno));
         free(data);
         fclose(fptr);
-        return 74;
+        exit(74);
     }
 
     // append null terminator
     data[size] = '\0';
+    fclose(fptr);
+    return data;
+}
 
+int main(int argc, char* argv[]) {
+
+    // no input file
+    if (argc <= 1) {
+        fprintf(stderr, "a7: Must specify .a7 files to run\n");
+        return 64;
+    }
+
+    // open file
+    char* data = open_file(argv[1]);
+
+    // placeholder print
     printf("%s", data);
 
     free(data);
-    fclose(fptr);
     return 0;
 }
