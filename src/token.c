@@ -7,6 +7,32 @@ const char* type_to_name(const TokenType A) {
             return "EOF";
         case TOK_ERR:
             return "ERR";
+        case TOK_OPEN_PAREN:
+            return "OPEN_PAREN";
+        case TOK_CLOSE_PAREN:
+            return "CLOSE_PAREN";
+        case TOK_OPEN_BRACE:
+            return "OPEN_BRACE";
+        case TOK_CLOSE_BRACE:
+            return "CLOSE_BRACE";
+        case TOK_OPEN_BRACKET:
+            return "OPEN_BRACKET";
+        case TOK_CLOSE_BRACKET:
+            return "CLOSE_BRACKET";
+        case TOK_COMMA:
+            return "COMMA";
+        case TOK_SEMICOLON:
+            return "SEMICOLON";
+        case TOK_COLON:
+            return "COLON";
+        case TOK_PLUS:
+            return "PLUS";
+        case TOK_MINUS:
+            return "MINUS";
+        case TOK_STAR:
+            return "STAR";
+        case TOK_SLASH:
+            return "SLASH";
     }
     return "UNKNOWN";
 }
