@@ -17,8 +17,8 @@ static Token make_token(Lexer* lx, TokenType type) {
     return tok;
 }
 
-Token next_token(Lexer* lx) {
-
+// strip fn
+static void skip_whitespace(Lexer* lx) {
     // skip space, tab, carriage ret
     while (true) {
         switch (*lx->current) {
@@ -34,6 +34,13 @@ Token next_token(Lexer* lx) {
         }
         break;
     }
+}
+
+
+Token next_token(Lexer* lx) {
+
+    // skip w helper
+    skip_whitespace(lx);
 
     // mark start
     lx->start = lx->current;
