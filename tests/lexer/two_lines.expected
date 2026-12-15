@@ -1,0 +1,3 @@
+[line 1] ERR "a"
+[line 2] ERR "b"
+[line 2] EOF ""
