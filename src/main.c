@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include "lexer.h"
+#include "token.h"
 
 // allocates a string in the heap which caller has to free
 static char* read_file(const char* filename) {
@@ -83,8 +85,17 @@ int main(int argc, char* argv[]) {
         return 74;
     }
 
-    // placeholder print
-    printf("%s", data);
+    // init a lexer
+    Lexer lx;
+    lexer_init(&lx, data);
+    Token next;
+
+    // printing tokens loop
+    do {
+        next = next_token(&lx);
+        print_token(&next);
+    } while (next.token_type != TOK_EOF);
+
 
     free(data);
     return 0;
