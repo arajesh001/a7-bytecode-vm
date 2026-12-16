@@ -1,0 +1,4 @@
+[line 1] ERR "a"
+[line 1] EQUAL_EQUAL "=="
+[line 1] ERR "b"
+[line 1] EOF ""

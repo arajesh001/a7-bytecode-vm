@@ -1,4 +1,5 @@
 #include "lexer.h"
+#include "token.h"
 #include <stdbool.h>
 
 void lexer_init(Lexer* lx, const char* buf) {
@@ -34,6 +35,15 @@ static void skip_whitespace(Lexer* lx) {
         }
         break;
     }
+}
+
+// helper for comparisons
+static bool match(Lexer* lx, char expected) {
+    if (*lx->current == expected) {
+        lx->current++;
+        return true;
+    }
+    return false;
 }
 
 
@@ -82,6 +92,20 @@ Token next_token(Lexer* lx) {
             return make_token(lx, TOK_STAR);
         case '/':
             return make_token(lx, TOK_SLASH);
+        case '=':
+            return match(lx, '=') ? make_token(lx, TOK_EQUAL_EQUAL) : make_token(lx, TOK_EQUAL);
+        case '!':
+            return match(lx, '=') ? make_token(lx, TOK_BANG_EQUAL) : make_token(lx, TOK_BANG);
+        case '<':
+            return match(lx, '=') ? make_token(lx, TOK_LESS_EQUAL) : make_token(lx, TOK_LESS);
+        case '>':
+            return match(lx, '=') ? make_token(lx, TOK_GREATER_EQUAL) : make_token(lx, TOK_GREATER);
+
+        // SINGLE & and | NOT ALLOWED IN A7 --> ret err tok
+        case '&':
+            return match(lx, '&') ? make_token(lx, TOK_AND_AND) : make_token(lx, TOK_ERR);
+        case '|':
+            return match(lx, '|') ? make_token(lx, TOK_OR_OR) : make_token(lx, TOK_ERR);
     }
 
     // err if no match
