@@ -53,3 +53,7 @@ docker:
 	docker run --rm -it -v "$(CURDIR)":/a7 -w /a7 a7-dev bash
 
 -include $(DEPS)
+
+# ---- tests ----
+test: $(TARGET)
+	./tests/run.sh $(TARGET)
