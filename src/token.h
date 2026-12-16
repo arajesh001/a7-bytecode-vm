@@ -28,7 +28,8 @@ typedef enum {
     TOK_GREATER,
     TOK_GREATER_EQUAL,
     TOK_AND_AND,
-    TOK_OR_OR
+    TOK_OR_OR,
+    TOK_NUM
 } TokenType;
 
 
