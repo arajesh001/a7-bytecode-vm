@@ -8,7 +8,7 @@ void lexer_init(Lexer* lx, const char* buf) {
     lx->line_num = 1;
 }
 
-// helper fn
+// token helper fn
 static Token make_token(Lexer* lx, TokenType type) {
     Token tok;
     tok.token_type = type;
@@ -32,6 +32,16 @@ static void skip_whitespace(Lexer* lx) {
                 lx->line_num++;
                 lx->current++;
                 continue;
+            // COMMENTS CASE!
+            case '/':
+                if (*(lx->current+1) == '/') {
+                    lx->current += 2;
+                    while (*lx->current != '\n' && *lx->current != '\0') {
+                        lx->current++;
+                    }
+                    continue;
+                }
+                break;
         }
         break;
     }

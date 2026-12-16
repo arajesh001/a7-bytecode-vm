@@ -1,0 +1,4 @@
+[line 1] PLUS "+"
+[line 2] SLASH "/"
+[line 4] STAR "*"
+[line 4] EOF ""
