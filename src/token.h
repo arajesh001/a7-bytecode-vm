@@ -18,7 +18,17 @@ typedef enum {
     TOK_PLUS,
     TOK_MINUS,
     TOK_STAR,
-    TOK_SLASH
+    TOK_SLASH,
+    TOK_EQUAL,
+    TOK_EQUAL_EQUAL,
+    TOK_BANG,
+    TOK_BANG_EQUAL,
+    TOK_LESS,
+    TOK_LESS_EQUAL,
+    TOK_GREATER,
+    TOK_GREATER_EQUAL,
+    TOK_AND_AND,
+    TOK_OR_OR
 } TokenType;
 
 
