@@ -56,6 +56,9 @@ static bool match(Lexer* lx, char expected) {
     return false;
 }
 
+static bool is_digit(char c) {
+    return c >= '0' && c <= '9';
+ }
 
 Token next_token(Lexer* lx) {
 
@@ -73,6 +76,27 @@ Token next_token(Lexer* lx) {
     // save & inc
     char c = *lx->current;
     lx->current++;
+
+
+
+    if (is_digit(c)) {
+        // regular loop
+        while (is_digit(*lx->current)) {
+            lx->current++;
+        }
+
+        // decimal pt
+        if (*lx->current == '.' && is_digit(*(lx->current + 1))) {
+            lx->current++;
+
+            // loop decimals
+            while (is_digit(*lx->current)) {
+            lx->current++;
+            }
+        }
+        return make_token(lx, TOK_NUM);
+    }
+
 
     // basic cases
     switch (c) {
