@@ -58,7 +58,16 @@ static bool match(Lexer* lx, char expected) {
 
 static bool is_digit(char c) {
     return c >= '0' && c <= '9';
- }
+}
+
+static bool is_alpha(char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+}
+
+static Token lex_name(Lexer* lx) {
+    // placeholder
+    return make_token(lx, TOK_IDENT);
+}
 
 Token next_token(Lexer* lx) {
 
@@ -78,7 +87,7 @@ Token next_token(Lexer* lx) {
     lx->current++;
 
 
-
+    // nums
     if (is_digit(c)) {
         // regular loop
         while (is_digit(*lx->current)) {
@@ -91,12 +100,14 @@ Token next_token(Lexer* lx) {
 
             // loop decimals
             while (is_digit(*lx->current)) {
-            lx->current++;
+                lx->current++;
             }
         }
         return make_token(lx, TOK_NUM);
     }
 
+    // names & keywords
+    if(is_alpha(c)) {return lex_name(lx);}
 
     // basic cases
     switch (c) {
