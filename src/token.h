@@ -29,7 +29,20 @@ typedef enum {
     TOK_GREATER_EQUAL,
     TOK_AND_AND,
     TOK_OR_OR,
-    TOK_NUM
+    TOK_NUM,
+    TOK_IDENT,
+    TOK_LOCAL,
+    TOK_FN,
+    TOK_RETURN,
+    TOK_IF,
+    TOK_ELSE,
+    TOK_WHILE,
+    TOK_FOR,
+    TOK_IN,
+    TOK_BREAK,
+    TOK_TRUE,
+    TOK_FALSE,
+    TOK_NIL
 } TokenType;
 
 

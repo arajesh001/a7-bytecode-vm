@@ -34,7 +34,7 @@ const char* type_to_name(const TokenType A) {
         case TOK_SLASH:
             return "SLASH";
         case TOK_EQUAL:
-        return "EQUAL";
+            return "EQUAL";
         case TOK_EQUAL_EQUAL:
             return "EQUAL_EQUAL";
         case TOK_BANG:
@@ -55,6 +55,32 @@ const char* type_to_name(const TokenType A) {
             return "OR_OR";
         case TOK_NUM:
             return "NUM";
+        case TOK_IDENT:
+            return "IDENT";
+        case TOK_LOCAL:
+            return "LOCAL";
+        case TOK_FN:
+            return "FN";
+        case TOK_RETURN:
+            return "RETURN";
+        case TOK_IF:
+            return "IF";
+        case TOK_ELSE:
+            return "ELSE";
+        case TOK_WHILE:
+            return "WHILE";
+        case TOK_FOR:
+            return "FOR";
+        case TOK_IN:
+            return "IN";
+        case TOK_BREAK:
+            return "BREAK";
+        case TOK_TRUE:
+            return "TRUE";
+        case TOK_FALSE:
+            return "FALSE";
+        case TOK_NIL:
+            return "NIL";
     }
     return "UNKNOWN";
 }
