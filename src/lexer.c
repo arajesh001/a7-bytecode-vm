@@ -1,6 +1,28 @@
 #include "lexer.h"
 #include "token.h"
 #include <stdbool.h>
+#include <string.h>
+
+// key word lookup table and struct
+typedef struct {
+    const char* text;
+    TokenType type;
+} Keyword;
+
+static const Keyword keywords[] = {
+    { "local", TOK_LOCAL },
+    { "fn", TOK_FN },
+    { "return", TOK_RETURN },
+    { "if", TOK_IF },
+    { "else", TOK_ELSE },
+    { "while", TOK_WHILE },
+    { "for", TOK_FOR },
+    { "in", TOK_IN },
+    { "break", TOK_BREAK },
+    { "true", TOK_TRUE },
+    { "false", TOK_FALSE },
+    { "nil", TOK_NIL }
+};
 
 void lexer_init(Lexer* lx, const char* buf) {
     lx->current = buf;
@@ -65,7 +87,16 @@ static bool is_alpha(char c) {
 }
 
 static Token lex_name(Lexer* lx) {
-    // placeholder
+    while(is_alpha(*lx->current) || is_digit(*lx->current)) {
+        lx->current++;
+    }
+    size_t length = lx->current - lx->start;
+    for (size_t i = 0; i < sizeof(keywords)/sizeof(keywords[0]); i++) {
+        // check matches any keywords w/len & cmp
+        if (length == strlen(keywords[i].text) && (memcmp(lx->start, keywords[i].text, length) == 0)) {
+            return make_token(lx, keywords[i].type);
+        }
+    }
     return make_token(lx, TOK_IDENT);
 }
 
