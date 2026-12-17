@@ -1,3 +1,3 @@
-[line 1] ERR "a"
-[line 2] ERR "b"
+[line 1] IDENT "a"
+[line 2] IDENT "b"
 [line 2] EOF ""
