@@ -42,7 +42,8 @@ typedef enum {
     TOK_BREAK,
     TOK_TRUE,
     TOK_FALSE,
-    TOK_NIL
+    TOK_NIL,
+    TOK_STR
 } TokenType;
 
 

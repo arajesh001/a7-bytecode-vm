@@ -81,6 +81,8 @@ const char* type_to_name(const TokenType A) {
             return "FALSE";
         case TOK_NIL:
             return "NIL";
+        case TOK_STR:
+            return "STR";
     }
     return "UNKNOWN";
 }
