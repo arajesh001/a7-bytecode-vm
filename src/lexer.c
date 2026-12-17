@@ -100,6 +100,16 @@ static Token lex_name(Lexer* lx) {
     return make_token(lx, TOK_IDENT);
 }
 
+static Token lex_str(Lexer* lx) {
+    while (*lx->current != '"') {
+        if (*lx->current == '\0') {return make_token(lx, TOK_ERR);}
+        lx->current++;
+    }
+    // skip closing "
+    lx->current++;
+    return make_token(lx, TOK_STR);
+}
+
 Token next_token(Lexer* lx) {
 
     // skip w helper
@@ -139,6 +149,9 @@ Token next_token(Lexer* lx) {
 
     // names & keywords
     if(is_alpha(c)) {return lex_name(lx);}
+
+    // strings
+    if(c == '"') {return lex_str(lx);}
 
     // basic cases
     switch (c) {
