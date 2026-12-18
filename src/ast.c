@@ -22,6 +22,33 @@ Node* make_number_node(int line_num, double number) {
     return node;
 }
 
+// op to symbol helper fn
+static const char* op_to_symbol(TokenType op) {
+    switch (op) {
+        case TOK_PLUS:
+            return "+";
+        case TOK_MINUS:
+            return "-";
+        case TOK_STAR:
+            return "*";
+        case TOK_SLASH:
+            return "/";
+        default:
+            return "?";
+    }
+}
+
+// use recursion to print nested binary exprs
+static void print_binary(const Node* node) {
+    printf("(%s ", op_to_symbol(node->as.binary.op));
+
+    // use print NODE (not binary) cuz we need to recheck if binary expr
+    print_node(node->as.binary.left);
+    printf(" ");
+    print_node(node->as.binary.right);
+    printf(")");
+}
+
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node) {
     if (node == NULL) {
@@ -31,6 +58,9 @@ void print_node(const Node* node) {
     switch (node->kind) {
         case NODE_NUMBER:
             printf("%.14g", node->as.number);
+            break;
+        case NODE_BINARY:
+            print_binary(node);
             break;
     }
 }
