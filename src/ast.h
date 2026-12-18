@@ -6,7 +6,8 @@
 #include <stdbool.h>
 
 typedef enum {
-    NODE_NUMBER
+    NODE_NUMBER,
+    NODE_BINARY
 } NodeKind;
 
 typedef struct Node {
@@ -14,10 +15,17 @@ typedef struct Node {
     int line_num;
     union {
         double number;
+        struct {
+            TokenType op;
+            struct Node* left;
+            struct Node* right;
+        } binary;
     } as;
 } Node;
 
 Node* make_number_node(int line_num, double number);
+
+Node* make_binary_node(int line_num, TokenType op, Node* left, Node* right);
 
 void print_node(const Node* node);
 
