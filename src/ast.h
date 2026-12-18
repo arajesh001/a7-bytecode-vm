@@ -27,6 +27,7 @@ Node* make_number_node(int line_num, double number);
 
 Node* make_binary_node(int line_num, TokenType op, Node* left, Node* right);
 
+// CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node);
 
 void free_node(Node* node);
