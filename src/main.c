@@ -2,8 +2,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include <stdbool.h>
 #include "lexer.h"
 #include "token.h"
+#include "ast.h"
+
 
 // allocates a string in the heap which caller has to free
 static char* read_file(const char* filename) {
@@ -69,22 +72,7 @@ static char* read_file(const char* filename) {
         return NULL;
 }
 
-int main(int argc, char* argv[]) {
-
-    // no input file
-    if (argc <= 1) {
-        fprintf(stderr, "a7: Must specify .a7 files to run\n");
-        return 64;
-    }
-
-    // read file
-    char* data = read_file(argv[1]);
-
-    // NULL check
-    if (data == NULL) {
-        return 74;
-    }
-
+static void token_mode(const char* data) {
     // init a lexer
     Lexer lx;
     lexer_init(&lx, data);
@@ -95,7 +83,52 @@ int main(int argc, char* argv[]) {
         next = next_token(&lx);
         print_token(&next);
     } while (next.token_type != TOK_EOF);
+}
 
+static void ast_mode(const char* data) {
+    // TEMP --> TIL parser is implemented
+    (void)data;
+
+    // random node (for now)
+    Node* node = make_number_node(1, 2007);
+    print_node(node);
+    printf("\n");
+    free_node(node);
+}
+
+int main(int argc, char* argv[]) {
+    // no input file OR flags
+    // multiple flags NOT allowed (rn)
+    if (argc != 3) {
+        fprintf(stderr, "usage: a7 --tokens|--ast file.a7\n");
+        return 64;
+    }
+
+    // flags check
+    bool is_tokens = strcmp(argv[1], "--tokens") == 0;
+    bool is_ast = strcmp(argv[1], "--ast") == 0;
+
+    // no known flag
+    if (!is_tokens && !is_ast) {
+        fprintf(stderr, "a7: unknown flag: %s\n", argv[1]);
+        return 64;
+    }
+
+    // read file
+    char* data = read_file(argv[2]);
+
+    // NULL check
+    if (data == NULL) {
+        return 74;
+    }
+
+    // main flag branches
+    if (is_tokens) {
+        token_mode(data);
+    }
+    else if (is_ast) {
+        ast_mode(data);
+    }
 
     free(data);
     return 0;
