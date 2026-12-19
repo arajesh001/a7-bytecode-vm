@@ -22,6 +22,15 @@ Node* make_number_node(int line_num, double number) {
     return node;
 }
 
+Node* make_binary_node(int line_num, TokenType op, Node* left, Node* right) {
+    Node* node = allocate(NODE_BINARY, line_num);
+    node->as.binary.op = op;
+    node->as.binary.left = left;
+    node->as.binary.right = right;
+    return node;
+}
+
+
 // op to symbol helper fn
 static const char* op_to_symbol(TokenType op) {
     switch (op) {
@@ -33,6 +42,7 @@ static const char* op_to_symbol(TokenType op) {
             return "*";
         case TOK_SLASH:
             return "/";
+        // to skip warnings for now
         default:
             return "?";
     }
@@ -65,6 +75,23 @@ void print_node(const Node* node) {
     }
 }
 
-void free_node(Node* node) {
+static void free_binary_node(Node* node) {
+    free_node(node->as.binary.left);
+    free_node(node->as.binary.right);
     free(node);
+}
+
+void free_node(Node* node) {
+    if (node == NULL) {
+        return;
+    }
+
+    switch (node->kind) {
+        case NODE_NUMBER:
+            free(node);
+            break;
+        case NODE_BINARY:
+            free_binary_node(node);
+            break;
+    }
 }
