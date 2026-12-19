@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs each tests/**/X.a7 that has an X.expected; usage: tests/run.sh [binary]
 # The mode flag comes from the folder: tests/lexer -> --tokens, tests/parser -> --ast
+# Optional RUNNER env var wraps each run, e.g. RUNNER="valgrind -q --leak-check=full --error-exitcode=1"
 
 BIN="${1:-build/$(uname -s | tr A-Z a-z)-debug/a7}"
 
@@ -26,7 +27,8 @@ while IFS= read -r src; do
             ;;
     esac
 
-    actual="$("$BIN" "$flag" "$src" 2>&1)"
+    # RUNNER is unquoted on purpose so it can hold a command plus its options
+    actual="$($RUNNER "$BIN" "$flag" "$src" 2>&1)"
     status=$?
 
     if [ $status -ne 0 ]; then
