@@ -89,11 +89,24 @@ static void ast_mode(const char* data) {
     // TEMP --> TIL parser is implemented
     (void)data;
 
-    // random node (for now)
-    Node* node = make_number_node(1, 2007);
-    print_node(node);
+    // hand-built test trees (TEMP)
+    // 1 + 2 * 3  -->  (+ 1 (* 2 3))
+    Node* a = make_binary_node(1, TOK_PLUS,
+        make_number_node(1, 1),
+        make_binary_node(1, TOK_STAR, make_number_node(1, 2), make_number_node(1, 3)));
+
+    // (1 - 2) - 3  -->  (- (- 1 2) 3)
+    Node* b = make_binary_node(1, TOK_MINUS,
+        make_binary_node(1, TOK_MINUS, make_number_node(1, 1), make_number_node(1, 2)),
+        make_number_node(1, 3));
+
+    print_node(a);
     printf("\n");
-    free_node(node);
+    print_node(b);
+    printf("\n");
+
+    free_node(a);
+    free_node(b);
 }
 
 int main(int argc, char* argv[]) {
