@@ -37,6 +37,18 @@ Node* make_unary_node(int line_num, TokenType op, Node* operand) {
     return node;
 }
 
+Node* make_bool_node(int line_num, bool value){
+    Node* node = allocate(NODE_BOOL, line_num);
+    node->as.boolean = value;
+    return node;
+}
+
+Node* make_nil_node(int line_num) {
+    Node* node = allocate(NODE_NIL, line_num);
+    return node;
+}
+
+
 
 // op to symbol helper fn
 static const char* op_to_symbol(TokenType op) {
@@ -93,6 +105,12 @@ void print_node(const Node* node) {
         case NODE_UNARY:
             print_unary(node);
             break;
+        case NODE_BOOL:
+            printf("%s", node->as.boolean ? "true" : "false");
+            break;
+        case NODE_NIL:
+            printf("nil");
+            break;
     }
 }
 
@@ -121,6 +139,12 @@ void free_node(Node* node) {
             break;
         case NODE_UNARY:
             free_unary_node(node);
+            break;
+        case NODE_BOOL:
+            free(node);
+            break;
+        case NODE_NIL:
+            free(node);
             break;
     }
 }
