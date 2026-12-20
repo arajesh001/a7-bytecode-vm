@@ -107,16 +107,25 @@ static void ast_mode(const char* data) {
             make_binary_node(1, TOK_PLUS, make_number_node(1, 1), make_number_node(1, 2))),
         make_number_node(1, 3));
 
+    // WITH LITERALS
+    // !true + nil  -->  (+ (! true) nil)
+    Node* d = make_binary_node(1, TOK_PLUS,
+        make_unary_node(1, TOK_BANG, make_bool_node(1, true)),
+        make_nil_node(1));
+
     print_node(a);
     printf("\n");
     print_node(b);
     printf("\n");
     print_node(c);
     printf("\n");
+    print_node(d);
+    printf("\n");
 
     free_node(a);
     free_node(b);
     free_node(c);
+    free_node(d);
 }
 
 int main(int argc, char* argv[]) {
