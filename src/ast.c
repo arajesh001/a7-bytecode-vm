@@ -30,6 +30,13 @@ Node* make_binary_node(int line_num, TokenType op, Node* left, Node* right) {
     return node;
 }
 
+Node* make_unary_node(int line_num, TokenType op, Node* operand) {
+    Node* node = allocate(NODE_UNARY, line_num);
+    node->as.unary.op = op;
+    node->as.unary.operand = operand;
+    return node;
+}
+
 
 // op to symbol helper fn
 static const char* op_to_symbol(TokenType op) {
@@ -42,6 +49,8 @@ static const char* op_to_symbol(TokenType op) {
             return "*";
         case TOK_SLASH:
             return "/";
+        case TOK_BANG:
+            return "!";
         // to skip warnings for now
         default:
             return "?";
@@ -59,6 +68,15 @@ static void print_binary(const Node* node) {
     printf(")");
 }
 
+static void print_unary(const Node* node) {
+    printf("(%s ", op_to_symbol(node->as.unary.op));
+
+    // use print NODE (not unary) cuz we need to recheck if unary expr
+    print_node(node->as.unary.operand);
+    printf(")");
+}
+
+
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node) {
     if (node == NULL) {
@@ -72,12 +90,20 @@ void print_node(const Node* node) {
         case NODE_BINARY:
             print_binary(node);
             break;
+        case NODE_UNARY:
+            print_unary(node);
+            break;
     }
 }
 
 static void free_binary_node(Node* node) {
     free_node(node->as.binary.left);
     free_node(node->as.binary.right);
+    free(node);
+}
+
+static void free_unary_node(Node* node) {
+    free_node(node->as.unary.operand);
     free(node);
 }
 
@@ -92,6 +118,9 @@ void free_node(Node* node) {
             break;
         case NODE_BINARY:
             free_binary_node(node);
+            break;
+        case NODE_UNARY:
+            free_unary_node(node);
             break;
     }
 }

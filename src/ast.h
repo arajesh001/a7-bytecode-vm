@@ -7,7 +7,8 @@
 
 typedef enum {
     NODE_NUMBER,
-    NODE_BINARY
+    NODE_BINARY,
+    NODE_UNARY
 } NodeKind;
 
 typedef struct Node {
@@ -20,12 +21,18 @@ typedef struct Node {
             struct Node* left;
             struct Node* right;
         } binary;
+        struct {
+            TokenType op;
+            struct Node* operand;
+        } unary;
     } as;
 } Node;
 
 Node* make_number_node(int line_num, double number);
 
 Node* make_binary_node(int line_num, TokenType op, Node* left, Node* right);
+
+Node* make_unary_node(int line_num, TokenType op, Node* operand);
 
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node);
