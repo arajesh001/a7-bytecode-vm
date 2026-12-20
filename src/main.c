@@ -100,13 +100,23 @@ static void ast_mode(const char* data) {
         make_binary_node(1, TOK_MINUS, make_number_node(1, 1), make_number_node(1, 2)),
         make_number_node(1, 3));
 
+    // WITH UNARY
+    // -(1 + 2) * 3  -->  (* (- (+ 1 2)) 3)
+    Node* c = make_binary_node(1, TOK_STAR,
+        make_unary_node(1, TOK_MINUS,
+            make_binary_node(1, TOK_PLUS, make_number_node(1, 1), make_number_node(1, 2))),
+        make_number_node(1, 3));
+
     print_node(a);
     printf("\n");
     print_node(b);
     printf("\n");
+    print_node(c);
+    printf("\n");
 
     free_node(a);
     free_node(b);
+    free_node(c);
 }
 
 int main(int argc, char* argv[]) {
