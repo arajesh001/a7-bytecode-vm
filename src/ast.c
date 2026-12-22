@@ -131,18 +131,14 @@ void free_node(Node* node) {
     }
 
     switch (node->kind) {
-        case NODE_NUMBER:
-            free(node);
-            break;
         case NODE_BINARY:
             free_binary_node(node);
             break;
         case NODE_UNARY:
             free_unary_node(node);
             break;
+        case NODE_NUMBER:
         case NODE_BOOL:
-            free(node);
-            break;
         case NODE_NIL:
             free(node);
             break;
