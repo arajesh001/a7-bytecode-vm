@@ -130,7 +130,10 @@ static void ast_mode(const char* data) {
     free_node(d);
     */
 
-    parse(data);
+    Node* tree = parse(data);
+    print_node(tree);
+    printf("\n");
+    free_node(tree);
 }
 
 
