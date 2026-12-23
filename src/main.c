@@ -6,6 +6,7 @@
 #include "lexer.h"
 #include "token.h"
 #include "ast.h"
+#include "parser.h"
 
 
 // allocates a string in the heap which caller has to free
@@ -86,6 +87,7 @@ static void token_mode(const char* data) {
 }
 
 static void ast_mode(const char* data) {
+    /*
     // TEMP --> TIL parser is implemented
     (void)data;
 
@@ -126,7 +128,11 @@ static void ast_mode(const char* data) {
     free_node(b);
     free_node(c);
     free_node(d);
+    */
+
+    parse(data);
 }
+
 
 int main(int argc, char* argv[]) {
     // no input file OR flags
