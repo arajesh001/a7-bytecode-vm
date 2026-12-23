@@ -34,6 +34,22 @@ static bool match(Parser* p, TokenType type) {
     return false;
 }
 
+static double token_to_double(Token tok) {
+    char* txt = malloc(tok.length+1);
+    if (txt == NULL) {
+        fprintf(stderr, "a7: failed to allocate double\n");
+        exit(EXIT_FAILURE);
+    }
+
+    // build a null terminated str for strtod fn
+    memcpy(txt, tok.start, tok.length);
+    txt[tok.length] = '\0';
+
+    double val = strtod(txt, NULL);
+    free(txt);
+    return val;
+}
+
 static Node* primary(Parser* p) {
     if (match(p, TOK_TRUE)){
         return make_bool_node(p->prev.line_num, true);
@@ -43,6 +59,9 @@ static Node* primary(Parser* p) {
     }
     else if (match(p, TOK_NIL)){
         return make_nil_node(p->prev.line_num);
+    }
+    else if (match(p, TOK_NUM)){
+        return make_number_node(p->prev.line_num, token_to_double(p->prev));
     }
     else {
         // TEMP
