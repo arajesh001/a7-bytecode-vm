@@ -3,7 +3,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
+#include "ast.h"
 #include "lexer.h"
+#include "token.h"
 
 // MAIN LOGIC
 // expression -> term
@@ -24,18 +26,35 @@ static void advance(Parser* p) {
     p->cur = next_token(&p->lexer);
 }
 
+static bool match(Parser* p, TokenType type) {
+    if (p->cur.token_type == type) {
+        advance(p);
+        return true;
+    }
+    return false;
+}
+
+static Node* primary(Parser* p) {
+    if (match(p, TOK_TRUE)){
+        return make_bool_node(p->prev.line_num, true);
+    }
+    else if (match(p, TOK_FALSE)){
+        return make_bool_node(p->prev.line_num, false);
+    }
+    else if (match(p, TOK_NIL)){
+        return make_nil_node(p->prev.line_num);
+    }
+    else {
+        // TEMP
+        return NULL;
+    }
+}
+
 Node* parse(const char* source) {
     // init & get first tok
     Parser p = {0};
     lexer_init(&p.lexer, source);
     advance(&p);
 
-    // TEMP: print every token
-    while (p.cur.token_type != TOK_EOF) {
-        print_token(&p.cur);
-        advance(&p);
-    }
-    // EOF
-    print_token(&p.cur);
-    return NULL;
+    return primary(&p);
 }
