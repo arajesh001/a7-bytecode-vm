@@ -78,11 +78,21 @@ static Node* unary(Parser* p) {
     return primary(p);
 }
 
+static Node* factor(Parser* p) {
+    Node* left = unary(p);
+    while (match(p, TOK_STAR) || match(p, TOK_SLASH)) {
+        Token op = p->prev;
+        Node* right = unary(p);
+        left = make_binary_node(op.line_num, op.token_type, left, right);
+    }
+    return left;
+}
+
 Node* parse(const char* source) {
     // init & get first tok
     Parser p = {0};
     lexer_init(&p.lexer, source);
     advance(&p);
 
-    return unary(&p);
+    return factor(&p);
 }
