@@ -69,11 +69,20 @@ static Node* primary(Parser* p) {
     }
 }
 
+static Node* unary(Parser* p) {
+    if (match(p, TOK_BANG) || match(p, TOK_MINUS)) {
+        Token op = p->prev;
+        Node* operand = unary(p);
+        return make_unary_node(op.line_num, op.token_type, operand);
+    }
+    return primary(p);
+}
+
 Node* parse(const char* source) {
     // init & get first tok
     Parser p = {0};
     lexer_init(&p.lexer, source);
     advance(&p);
 
-    return primary(&p);
+    return unary(&p);
 }
