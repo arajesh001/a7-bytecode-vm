@@ -86,7 +86,8 @@ static void token_mode(const char* data) {
     } while (next.token_type != TOK_EOF);
 }
 
-static void ast_mode(const char* data) {
+// rets exit code: 0 = ok, 65 = syntax error
+static int ast_mode(const char* data) {
     /*
     // TEMP --> TIL parser is implemented
     (void)data;
@@ -131,9 +132,16 @@ static void ast_mode(const char* data) {
     */
 
     Node* tree = parse(data);
+
+    // parse alr printed err
+    if (tree == NULL) {
+        return 65;
+    }
+
     print_node(tree);
     printf("\n");
     free_node(tree);
+    return 0;
 }
 
 
@@ -163,14 +171,17 @@ int main(int argc, char* argv[]) {
         return 74;
     }
 
+    int exit_code = 0;
+
     // main flag branches
     if (is_tokens) {
         token_mode(data);
     }
     else if (is_ast) {
-        ast_mode(data);
+        // ast_mode(data);
+        exit_code = ast_mode(data);
     }
 
     free(data);
-    return 0;
+    return exit_code;
 }
