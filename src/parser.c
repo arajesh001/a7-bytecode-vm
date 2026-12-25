@@ -88,11 +88,25 @@ static Node* factor(Parser* p) {
     return left;
 }
 
+static Node* term(Parser* p) {
+    Node* left = factor(p);
+    while (match(p, TOK_PLUS) || match(p, TOK_MINUS)) {
+        Token op = p->prev;
+        Node* right = factor(p);
+        left = make_binary_node(op.line_num, op.token_type, left, right);
+    }
+    return left;
+}
+
+static Node* expression(Parser* p) {
+    return term(p);
+}
+
 Node* parse(const char* source) {
     // init & get first tok
     Parser p = {0};
     lexer_init(&p.lexer, source);
     advance(&p);
 
-    return factor(&p);
+    return expression(&p);
 }
