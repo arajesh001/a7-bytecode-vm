@@ -7,8 +7,12 @@
 #include "lexer.h"
 #include "token.h"
 
-// MAIN LOGIC
-// expression -> term
+// MAIN LOGIC (general -->specific)
+// expression -> or_gate
+// or_gate -> and_gate ( "||" and_gate )*
+// and_gate -> equality ( "&&" equality )*
+// equality -> comparison ( ( "==" | "!=" ) comparison )*
+// comparison -> term ( ( "<" | "<=" | ">" | ">=" ) term )*
 // term -> factor ( ( "+" | "-" ) factor )*
 // factor -> unary ( ( "*" | "/" ) unary )*
 // unary -> ( "-" | "!" ) unary | primary
@@ -117,8 +121,52 @@ static Node* term(Parser* p) {
     return left;
 }
 
+static Node* comparison(Parser* p) {
+    Node* left = term(p);
+    while (match(p, TOK_GREATER) ||
+           match(p, TOK_GREATER_EQUAL) ||
+           match(p, TOK_LESS) ||
+           match(p, TOK_LESS_EQUAL)) {
+        Token op = p->prev;
+        Node* right = term(p);
+        left = make_binary_node(op.line_num, op.token_type, left, right);
+    }
+    return left;
+}
+
+static Node* equality(Parser* p) {
+    Node* left = comparison(p);
+    while (match(p, TOK_EQUAL_EQUAL) || match(p, TOK_BANG_EQUAL)) {
+        Token op = p->prev;
+        Node* right = comparison(p);
+        left = make_binary_node(op.line_num, op.token_type, left, right);
+    }
+    return left;
+}
+
+static Node* and_gate(Parser* p) {
+    Node* left = equality(p);
+    while (match(p, TOK_AND_AND)) {
+        Token op = p->prev;
+        Node* right = equality(p);
+        left = make_binary_node(op.line_num, op.token_type, left, right);
+    }
+    return left;
+}
+
+static Node* or_gate(Parser* p) {
+    Node* left = and_gate(p);
+    while (match(p, TOK_OR_OR)) {
+        Token op = p->prev;
+        Node* right = and_gate(p);
+        left = make_binary_node(op.line_num, op.token_type, left, right);
+    }
+    return left;
+}
+
+
 static Node* expression(Parser* p) {
-    return term(p);
+    return or_gate(p);
 }
 
 Node* parse(const char* source) {
