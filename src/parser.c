@@ -37,6 +37,14 @@ static bool match(Parser* p, TokenType type) {
     return false;
 }
 
+static void err(Parser* p, const char* message) {
+    if (p->err_flag) {
+        return;
+    }
+    p->err_flag = true;
+    fprintf(stderr, "SyntaxError: line %d: %s\n", p->cur.line_num, message);
+}
+
 static double token_to_double(Token tok) {
     char* txt = malloc(tok.length+1);
     if (txt == NULL) {
@@ -68,11 +76,14 @@ static Node* primary(Parser* p) {
     }
     else if (match(p, TOK_OPEN_PAREN)) {
         Node* inside = expression(p);
-        match(p, TOK_CLOSE_PAREN);
+        if (!match(p, TOK_CLOSE_PAREN)) {
+            err(p, "expected ')'");
+        }
         return inside;
     }
     else {
         // TEMP
+        err(p, "expected expression");
         return NULL;
     }
 }
@@ -116,5 +127,12 @@ Node* parse(const char* source) {
     lexer_init(&p.lexer, source);
     advance(&p);
 
-    return expression(&p);
+    Node* ans = expression(&p);
+
+    // error case
+    if (p.err_flag) {
+        free_node(ans);
+        return NULL;
+    }
+    return ans;
 }
