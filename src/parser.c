@@ -129,6 +129,11 @@ Node* parse(const char* source) {
 
     Node* ans = expression(&p);
 
+    // eof check
+    if (p.cur.token_type != TOK_EOF) {
+        err(&p, "expected end of file");
+    }
+
     // error case
     if (p.err_flag) {
         free_node(ans);
