@@ -63,6 +63,22 @@ static const char* op_to_symbol(TokenType op) {
             return "/";
         case TOK_BANG:
             return "!";
+        case TOK_EQUAL_EQUAL:
+            return "==";
+        case TOK_BANG_EQUAL:
+            return "!=";
+        case TOK_LESS:
+            return "<";
+        case TOK_LESS_EQUAL:
+            return "<=";
+        case TOK_GREATER:
+            return ">";
+        case TOK_GREATER_EQUAL:
+            return ">=";
+        case TOK_AND_AND:
+            return "&&";
+        case TOK_OR_OR:
+            return "||";
         // to skip warnings for now
         default:
             return "?";
