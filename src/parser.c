@@ -21,6 +21,9 @@ typedef struct {
     bool err_flag;
 } Parser;
 
+// fwd dec
+static Node* expression(Parser* p);
+
 static void advance(Parser* p) {
     p->prev = p->cur;
     p->cur = next_token(&p->lexer);
@@ -62,6 +65,11 @@ static Node* primary(Parser* p) {
     }
     else if (match(p, TOK_NUM)){
         return make_number_node(p->prev.line_num, token_to_double(p->prev));
+    }
+    else if (match(p, TOK_OPEN_PAREN)) {
+        Node* inside = expression(p);
+        match(p, TOK_CLOSE_PAREN);
+        return inside;
     }
     else {
         // TEMP
