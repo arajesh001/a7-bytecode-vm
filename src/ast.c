@@ -16,6 +16,10 @@ static Node* allocate(NodeKind kind, int line_num) {
     return node;
 }
 
+void node_list_append(NodeList* nodelist, Node* node) {
+    return;
+}
+
 Node* make_number_node(int line_num, double number) {
     Node* node = allocate(NODE_NUMBER, line_num);
     node->as.number = number;
@@ -60,6 +64,13 @@ Node* make_string_node(int line_num, const char* start, size_t length) {
     Node* node = allocate(NODE_STRING, line_num);
     node->as.string.start = start;
     node->as.string.length = length;
+    return node;
+}
+
+Node* make_call_node(int line_num, Node* callee, NodeList args) {
+    Node* node = allocate(NODE_CALL, line_num);
+    node->as.call.callee = callee;
+    node->as.call.args = args;
     return node;
 }
 
@@ -117,6 +128,16 @@ static void print_unary(const Node* node) {
     printf(")");
 }
 
+static void print_call(const Node* node) {
+    printf("(call ");
+    print_node(node->as.call.callee);
+    for (size_t i = 0; i < node->as.call.args.count; i++) {
+        printf(" ");
+        print_node(node->as.call.args.arr[i]);
+    }
+    printf(")");
+}
+
 
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node) {
@@ -146,6 +167,9 @@ void print_node(const Node* node) {
         case NODE_STRING:
             printf("\"%.*s\"", (int)node->as.string.length, node->as.string.start);
             break;
+        case NODE_CALL:
+            print_call(node);
+            break;
     }
 }
 
@@ -157,6 +181,19 @@ static void free_binary_node(Node* node) {
 
 static void free_unary_node(Node* node) {
     free_node(node->as.unary.operand);
+    free(node);
+}
+
+static void free_call_node(Node* node) {
+    // free callee
+    free_node(node->as.call.callee);
+
+    // free all args in arr
+    for (size_t i = 0; i < node->as.call.args.count; i++) {
+        free_node(node->as.call.args.arr[i]);
+    }
+    // free struct fields
+    free(node->as.call.args.arr);
     free(node);
 }
 
@@ -178,6 +215,9 @@ void free_node(Node* node) {
         case NODE_VARIABLE:
         case NODE_STRING:
             free(node);
+            break;
+        case NODE_CALL:
+            free_call_node(node);
             break;
     }
 }

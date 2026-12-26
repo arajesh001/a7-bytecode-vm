@@ -70,7 +70,7 @@ Node* make_variable_node(int line_num, const char* start, size_t length);
 
 Node* make_string_node(int line_num, const char* start, size_t length);
 
-Node* make_call_node(int line_num, Node* callee, NodeList nodelist);
+Node* make_call_node(int line_num, Node* callee, NodeList args);
 
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node);
