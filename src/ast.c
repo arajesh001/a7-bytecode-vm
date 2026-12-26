@@ -49,6 +49,12 @@ Node* make_nil_node(int line_num) {
 }
 
 
+Node* make_variable_node(int line_num, const char* start, size_t length) {
+    Node* node = allocate(NODE_VARIABLE, line_num);
+    node->as.variable.start = start;
+    node->as.variable.length = length;
+    return node;
+}
 
 // op to symbol helper fn
 static const char* op_to_symbol(TokenType op) {
@@ -127,6 +133,9 @@ void print_node(const Node* node) {
         case NODE_NIL:
             printf("nil");
             break;
+        case NODE_VARIABLE:
+            printf("%.*s", (int)node->as.variable.length, node->as.variable.start);
+            break;
     }
 }
 
@@ -156,6 +165,7 @@ void free_node(Node* node) {
         case NODE_NUMBER:
         case NODE_BOOL:
         case NODE_NIL:
+        case NODE_VARIABLE:
             free(node);
             break;
     }
