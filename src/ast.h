@@ -12,8 +12,17 @@ typedef enum {
     NODE_BOOL,
     NODE_NIL,
     NODE_VARIABLE,
-    NODE_STRING
+    NODE_STRING,
+    NODE_CALL
 } NodeKind;
+
+struct Node;
+
+typedef struct NodeList {
+    struct Node** arr;
+    size_t count;
+    size_t capacity;
+} NodeList;
 
 typedef struct Node {
     NodeKind kind;
@@ -38,8 +47,14 @@ typedef struct Node {
             const char* start;
             size_t length;
         } string;
+        struct {
+            struct Node* callee;
+            NodeList args;
+        } call;
     } as;
 } Node;
+
+void node_list_append(NodeList* nodelist, Node* node);
 
 Node* make_number_node(int line_num, double number);
 
@@ -54,6 +69,8 @@ Node* make_nil_node(int line_num);
 Node* make_variable_node(int line_num, const char* start, size_t length);
 
 Node* make_string_node(int line_num, const char* start, size_t length);
+
+Node* make_call_node(int line_num, Node* callee, NodeList nodelist);
 
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node);
