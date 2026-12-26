@@ -46,7 +46,13 @@ static void err(Parser* p, const char* message) {
         return;
     }
     p->err_flag = true;
-    fprintf(stderr, "SyntaxError: line %d: %s\n", p->cur.line_num, message);
+    int out_num;
+
+    // fixed eof line # bug
+    if (p->cur.token_type == TOK_EOF && p->prev.line_num != 0) {out_num = p->prev.line_num;}
+    else {out_num = p->cur.line_num;}
+
+    fprintf(stderr, "SyntaxError: line %d: %s\n", out_num, message);
 }
 
 static double token_to_double(Token tok) {
