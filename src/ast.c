@@ -144,7 +144,7 @@ void print_node(const Node* node) {
             printf("%.*s", (int)node->as.variable.length, node->as.variable.start);
             break;
         case NODE_STRING:
-            printf("\"%.*s\"", (int)node->as.variable.length, node->as.variable.start);
+            printf("\"%.*s\"", (int)node->as.string.length, node->as.string.start);
             break;
     }
 }
