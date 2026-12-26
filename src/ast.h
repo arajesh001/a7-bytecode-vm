@@ -11,7 +11,8 @@ typedef enum {
     NODE_UNARY,
     NODE_BOOL,
     NODE_NIL,
-    NODE_VARIABLE
+    NODE_VARIABLE,
+    NODE_STRING
 } NodeKind;
 
 typedef struct Node {
@@ -33,6 +34,10 @@ typedef struct Node {
             const char* start;
             size_t length;
         } variable;
+        struct {
+            const char* start;
+            size_t length;
+        } string;
     } as;
 } Node;
 
@@ -47,6 +52,8 @@ Node* make_bool_node(int line_num, bool value);
 Node* make_nil_node(int line_num);
 
 Node* make_variable_node(int line_num, const char* start, size_t length);
+
+Node* make_string_node(int line_num, const char* start, size_t length);
 
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node);
