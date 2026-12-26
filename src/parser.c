@@ -16,7 +16,7 @@
 // term -> factor ( ( "+" | "-" ) factor )*
 // factor -> unary ( ( "*" | "/" ) unary )*
 // unary -> ( "-" | "!" ) unary | primary
-// primary -> NUM | "true" | "false" | "nil" | "(" expression ")"
+// primary -> NUM | IDENT | "true" | "false" | "nil" | "(" expression ")"
 
 typedef struct {
     Lexer lexer;
@@ -83,6 +83,9 @@ static Node* primary(Parser* p) {
     }
     else if (match(p, TOK_NUM)){
         return make_number_node(p->prev.line_num, token_to_double(p->prev));
+    }
+    else if (match(p, TOK_IDENT)) {
+        return make_variable_node(p->prev.line_num, p->prev.start, p->prev.length);
     }
     else if (match(p, TOK_OPEN_PAREN)) {
         Node* inside = expression(p);
