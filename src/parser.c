@@ -104,13 +104,31 @@ static Node* primary(Parser* p) {
     }
 }
 
+static Node* call(Parser* p) {
+    Node* callee = primary(p);
+
+    while (match(p, TOK_OPEN_PAREN)) {
+        int line_num = p->prev.line_num;
+        NodeList args = {0};
+
+        // WIP: nonempty args
+
+        if (!match(p, TOK_CLOSE_PAREN)) {
+            err(p, "expected ')' after args");
+        }
+
+        callee = make_call_node(line_num, callee, args);
+    }
+    return callee;
+}
+
 static Node* unary(Parser* p) {
     if (match(p, TOK_BANG) || match(p, TOK_MINUS)) {
         Token op = p->prev;
         Node* operand = unary(p);
         return make_unary_node(op.line_num, op.token_type, operand);
     }
-    return primary(p);
+    return call(p);
 }
 
 static Node* factor(Parser* p) {
