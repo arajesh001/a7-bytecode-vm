@@ -111,8 +111,18 @@ static Node* call(Parser* p) {
         int line_num = p->prev.line_num;
         NodeList args = {0};
 
-        // WIP: nonempty args
+        //nonempty args
+        if (p->cur.token_type != TOK_CLOSE_PAREN) {
+            Node* expr = expression(p);
+            node_list_append(&args, expr);
+        }
 
+        while (match(p, TOK_COMMA)) {
+            Node* arg_n = expression(p);
+            node_list_append(&args, arg_n);
+        }
+
+        // empty + closing check
         if (!match(p, TOK_CLOSE_PAREN)) {
             err(p, "expected ')' after args");
         }
