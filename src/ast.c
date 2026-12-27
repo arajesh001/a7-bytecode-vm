@@ -17,6 +17,33 @@ static Node* allocate(NodeKind kind, int line_num) {
 }
 
 void node_list_append(NodeList* nodelist, Node* node) {
+    // start at 8
+    if (nodelist->capacity == 0) {
+        nodelist->capacity = 8;
+        nodelist->arr = malloc(nodelist->capacity * sizeof(*nodelist->arr));
+
+        // malloc fail
+        if (nodelist->arr == NULL) {
+            fprintf(stderr, "a7: failed to allocate AST node list\n");
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    // double if full
+    else if (nodelist->count == nodelist->capacity) {
+        nodelist->capacity *= 2;
+        nodelist->arr = realloc(nodelist->arr, nodelist->capacity * sizeof(*nodelist->arr));
+
+        // realloc fail
+        if (nodelist->arr == NULL) {
+            fprintf(stderr, "a7: failed to allocate AST node list\n");
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    // append
+    nodelist->arr[nodelist->count] = node;
+    nodelist->count++;
     return;
 }
 
