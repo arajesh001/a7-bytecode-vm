@@ -218,8 +218,27 @@ static Node* expr_stmt(Parser* p) {
     return make_expr_stmt_node(line, expr);
 }
 
+static Node* local_stmt(Parser* p) {
+    int line = p->prev.line_num;
+    if (!match(p, TOK_IDENT)) {
+        err(p, "expected variable name");
+    }
+    Token name = p->prev;
+    if (!match(p, TOK_EQUAL)) {
+        err(p, "expected '='");
+    }
+    Node* expr = expression(p);
+    if (!match(p, TOK_SEMICOLON)) {
+        err(p, "expected ';'");
+    }
+    return make_local_node(line, name.start, name.length, expr);
+}
+
 static Node* stmt(Parser* p) {
-    // later: local, if, while, fn, return get checked here first
+    // later: if, while, fn, return get checked here first
+    if (match(p, TOK_LOCAL)) {
+        return local_stmt(p);
+    }
     return expr_stmt(p);
 }
 
