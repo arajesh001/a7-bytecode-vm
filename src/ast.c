@@ -251,7 +251,7 @@ static void free_call_node(Node* node) {
     free(node);
 }
 
-void free_block_node(Node* node) {
+static void free_block_node(Node* node) {
     // free all args in arr
     for (size_t i = 0; i < node->as.block.stmts.count; i++) {
         free_node(node->as.block.stmts.arr[i]);
@@ -261,7 +261,7 @@ void free_block_node(Node* node) {
     free(node);
 }
 
-void free_expr_stmt_node(Node* node) {
+static void free_expr_stmt_node(Node* node) {
     free_node(node->as.expr_stmt.expr);
     free(node);
 }
