@@ -113,6 +113,14 @@ Node* make_expr_stmt_node(int line_num, Node* expr) {
     return node;
 }
 
+Node* make_local_node(int line_num, const char* start, size_t length, Node* value) {
+    Node* node = allocate(NODE_LOCAL, line_num);
+    node->as.local.start = start;
+    node->as.local.length = length;
+    node->as.local.value = value;
+    return node;
+}
+
 
 // op to symbol helper fn
 static const char* op_to_symbol(TokenType op) {
@@ -187,6 +195,12 @@ static void print_block(const Node* node) {
     printf(")");
 }
 
+static void print_local(const Node* node) {
+    printf("(local %.*s ", (int)node->as.local.length, node->as.local.start);
+    print_node(node->as.local.value);
+    printf(")");
+}
+
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node) {
     if (node == NULL) {
@@ -223,6 +237,9 @@ void print_node(const Node* node) {
             break;
         case NODE_EXPR_STMT:
             print_node(node->as.expr_stmt.expr);
+            break;
+        case NODE_LOCAL:
+            print_local(node);
             break;
     }
 }
@@ -266,6 +283,12 @@ static void free_expr_stmt_node(Node* node) {
     free(node);
 }
 
+static void free_local_node(Node* node) {
+    // name pts into src --> only value is freed
+    free_node(node->as.local.value);
+    free(node);
+}
+
 void free_node(Node* node) {
     if (node == NULL) {
         return;
@@ -293,6 +316,9 @@ void free_node(Node* node) {
             break;
         case NODE_EXPR_STMT:
             free_expr_stmt_node(node);
+            break;
+        case NODE_LOCAL:
+            free_local_node(node);
             break;
     }
 }
