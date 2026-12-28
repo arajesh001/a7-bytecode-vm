@@ -101,6 +101,19 @@ Node* make_call_node(int line_num, Node* callee, NodeList args) {
     return node;
 }
 
+Node* make_block_node(int line_num, NodeList stmts) {
+    Node* node = allocate(NODE_BLOCK, line_num);
+    node->as.block.stmts = stmts;
+    return node;
+}
+
+Node* make_expr_stmt_node(int line_num, Node* expr) {
+    Node* node = allocate(NODE_EXPR_STMT, line_num);
+    node->as.expr_stmt.expr = expr;
+    return node;
+}
+
+
 // op to symbol helper fn
 static const char* op_to_symbol(TokenType op) {
     switch (op) {
@@ -165,6 +178,14 @@ static void print_call(const Node* node) {
     printf(")");
 }
 
+static void print_block(const Node* node) {
+    printf("(block");
+    for (size_t i = 0; i < node->as.block.stmts.count; i++) {
+        printf(" ");
+        print_node(node->as.block.stmts.arr[i]);
+    }
+    printf(")");
+}
 
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node) {
@@ -197,6 +218,12 @@ void print_node(const Node* node) {
         case NODE_CALL:
             print_call(node);
             break;
+        case NODE_BLOCK:
+            print_block(node);
+            break;
+        case NODE_EXPR_STMT:
+            print_node(node->as.expr_stmt.expr);
+            break;
     }
 }
 
@@ -224,6 +251,21 @@ static void free_call_node(Node* node) {
     free(node);
 }
 
+void free_block_node(Node* node) {
+    // free all args in arr
+    for (size_t i = 0; i < node->as.block.stmts.count; i++) {
+        free_node(node->as.block.stmts.arr[i]);
+    }
+    // free struct fields
+    free(node->as.block.stmts.arr);
+    free(node);
+}
+
+void free_expr_stmt_node(Node* node) {
+    free_node(node->as.expr_stmt.expr);
+    free(node);
+}
+
 void free_node(Node* node) {
     if (node == NULL) {
         return;
@@ -245,6 +287,12 @@ void free_node(Node* node) {
             break;
         case NODE_CALL:
             free_call_node(node);
+            break;
+        case NODE_BLOCK:
+            free_block_node(node);
+            break;
+        case NODE_EXPR_STMT:
+            free_expr_stmt_node(node);
             break;
     }
 }
