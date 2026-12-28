@@ -138,8 +138,11 @@ static int ast_mode(const char* data) {
         return 65;
     }
 
-    print_node(tree);
-    printf("\n");
+    // tree is a block holding the whole program --> one stmt per line
+    for (size_t i = 0; i < tree->as.block.stmts.count; i++) {
+        print_node(tree->as.block.stmts.arr[i]);
+        printf("\n");
+    }
     free_node(tree);
     return 0;
 }

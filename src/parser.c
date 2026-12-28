@@ -223,18 +223,24 @@ static Node* stmt(Parser* p) {
     return expr_stmt(p);
 }
 
+static Node* stmt_list(Parser* p, TokenType stop) {
+    NodeList stmts = {0};
+    int line = p->cur.line_num;
+    while (p->cur.token_type != stop &&
+           p->cur.token_type != TOK_EOF &&
+           !p->err_flag) {
+        node_list_append(&stmts, stmt(p));
+    }
+    return make_block_node(line, stmts);
+}
+
 Node* parse(const char* source) {
     // init & get first tok
     Parser p = {0};
     lexer_init(&p.lexer, source);
     advance(&p);
 
-    Node* ans = expression(&p);
-
-    // eof check
-    if (p.cur.token_type != TOK_EOF) {
-        err(&p, "expected end of file");
-    }
+    Node* ans = stmt_list(&p, TOK_EOF);
 
     // error case
     if (p.err_flag) {
