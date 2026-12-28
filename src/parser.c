@@ -209,6 +209,20 @@ static Node* expression(Parser* p) {
     return or_gate(p);
 }
 
+static Node* expr_stmt(Parser* p) {
+    int line = p->cur.line_num;
+    Node* expr = expression(p);
+    if (!match(p, TOK_SEMICOLON)) {
+        err(p, "expected ';'");
+    }
+    return make_expr_stmt_node(line, expr);
+}
+
+static Node* stmt(Parser* p) {
+    // later: local, if, while, fn, return get checked here first
+    return expr_stmt(p);
+}
+
 Node* parse(const char* source) {
     // init & get first tok
     Parser p = {0};
