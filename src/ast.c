@@ -128,6 +128,14 @@ Node* make_assign_node(int line_num, Node* target, Node* value) {
     return node;
 }
 
+Node* make_if_node(int line_num, Node* cond, Node* then_branch, Node* else_branch) {
+    Node* node = allocate(NODE_IF, line_num);
+    node->as.if_stmt.cond = cond;
+    node->as.if_stmt.then_branch = then_branch;
+    node->as.if_stmt.else_branch = else_branch;
+    return node;
+}
+
 
 // op to symbol helper fn
 static const char* op_to_symbol(TokenType op) {
@@ -216,6 +224,20 @@ static void print_assign(const Node* node) {
     printf(")");
 }
 
+static void print_if(const Node* node) {
+    printf("(if ");
+    print_node(node->as.if_stmt.cond);
+    printf(" ");
+    print_node(node->as.if_stmt.then_branch);
+
+    // else optional
+    if (node->as.if_stmt.else_branch != NULL) {
+        printf(" ");
+        print_node(node->as.if_stmt.else_branch);
+    }
+    printf(")");
+}
+
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node) {
     if (node == NULL) {
@@ -258,6 +280,9 @@ void print_node(const Node* node) {
             break;
         case NODE_ASSIGN:
             print_assign(node);
+            break;
+        case NODE_IF:
+            print_if(node);
             break;
     }
 }
@@ -313,6 +338,13 @@ static void free_assign_node(Node* node) {
     free(node);
 }
 
+static void free_if_node(Node* node) {
+    free_node(node->as.if_stmt.cond);
+    free_node(node->as.if_stmt.then_branch);
+    free_node(node->as.if_stmt.else_branch);
+    free(node);
+}
+
 void free_node(Node* node) {
     if (node == NULL) {
         return;
@@ -346,6 +378,9 @@ void free_node(Node* node) {
             break;
         case NODE_ASSIGN:
             free_assign_node(node);
+            break;
+        case NODE_IF:
+            free_if_node(node);
             break;
     }
 }
