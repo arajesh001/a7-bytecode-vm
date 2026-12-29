@@ -212,7 +212,18 @@ static Node* expression(Parser* p) {
 static Node* expr_stmt(Parser* p) {
     int line = p->cur.line_num;
     Node* expr = expression(p);
-    if (!match(p, TOK_SEMICOLON)) {
+
+    // assign case
+    if (match(p, TOK_EQUAL)) {
+        Node* val = expression(p);
+        if (!match(p, TOK_SEMICOLON)) {
+            err(p, "expected ';'");
+        }
+        return make_assign_node(line, expr, val);
+    }
+
+    // reg case
+    else if (!match(p, TOK_SEMICOLON)) {
         err(p, "expected ';'");
     }
     return make_expr_stmt_node(line, expr);
