@@ -252,8 +252,39 @@ static Node* local_stmt(Parser* p) {
     return make_local_node(line, name.start, name.length, expr);
 }
 
+// fwd for if_stmt
+static Node* stmt_list(Parser* p, TokenType stop);
+
+// block helper fn
+static Node* block(Parser* p) {
+    if (!match(p, TOK_OPEN_BRACE)) {
+        err(p, "expected '{'");
+    }
+    Node* s_list = stmt_list(p, TOK_CLOSE_BRACE);
+    if (!match(p, TOK_CLOSE_BRACE)) {
+        err(p, "expected '}'");
+    }
+    return s_list;
+}
+
+static Node* if_stmt(Parser* p) {
+    int line = p->prev.line_num;
+
+    // cond
+    Node* cond = expression(p);
+
+    // block {...}
+    Node* s_list = block(p);
+
+    // no else for now
+    return make_if_node(line, cond, s_list, NULL);
+}
+
 static Node* stmt(Parser* p) {
-    // later: if, while, fn, return get checked here first
+    // later: while, fn, return get checked here first
+    if(match(p, TOK_IF)) {
+        return if_stmt(p);
+    }
     if (match(p, TOK_LOCAL)) {
         return local_stmt(p);
     }
