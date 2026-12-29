@@ -35,6 +35,9 @@ void chunk_append(Chunk* chunk, uint8_t byte, int line_num);
 // append const,ret idx
 size_t add_constant(Chunk* chunk, Value value);
 
+// disassembler--> one instruction per line
+void print_chunk(const Chunk* chunk);
+
 // free the arrs + zero chunk (NOT free Chunk)
 void free_chunk(Chunk* chunk);
 

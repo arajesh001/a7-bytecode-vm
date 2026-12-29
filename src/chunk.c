@@ -67,6 +67,46 @@ size_t add_constant(Chunk* chunk, Value value) {
     return chunk->const_count - 1;
 }
 
+// NO default --> -Wswitch catches missing names
+static const char* opcode_to_name(OpCode op) {
+    switch (op) {
+        case OP_CONST:  return "OP_CONST";
+        case OP_ADD:    return "OP_ADD";
+        case OP_SUB:    return "OP_SUB";
+        case OP_MUL:    return "OP_MUL";
+        case OP_DIV:    return "OP_DIV";
+        case OP_NEG:    return "OP_NEG";
+        case OP_RETURN: return "OP_RETURN";
+    }
+    return "UNKNOWN";
+}
+
+void print_chunk(const Chunk* chunk) {
+    size_t i = 0;
+
+    while (i < chunk->count) {
+        OpCode op = chunk->code[i];
+
+        // offset, line, name
+        printf("%04zu  line %-4d  ", i, chunk->lines[i]);
+
+        // OP_CONST--> 2 bytes(opcode, idx)
+        if (op == OP_CONST) {
+            uint8_t idx = chunk->code[i + 1];
+            printf("%-10s %3d  (", opcode_to_name(op), idx);
+            print_value(chunk->constants[idx]);
+            printf(")\n");
+            i += 2;
+        }
+
+        // everything else: 1 byte
+        else {
+            printf("%s\n", opcode_to_name(op));
+            i++;
+        }
+    }
+}
+
 // chunk owns its arrs
 void free_chunk(Chunk* chunk) {
     free(chunk->code);
