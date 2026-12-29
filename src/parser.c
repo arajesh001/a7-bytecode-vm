@@ -213,9 +213,16 @@ static Node* expr_stmt(Parser* p) {
     int line = p->cur.line_num;
     Node* expr = expression(p);
 
+    if (p->cur.token_type == TOK_EQUAL) {
+        if (expr != NULL && expr->kind != NODE_VARIABLE) {
+            err(p, "invalid assignment target");
+        }
+    }
+
     // assign case
     if (match(p, TOK_EQUAL)) {
         Node* val = expression(p);
+
         if (!match(p, TOK_SEMICOLON)) {
             err(p, "expected ';'");
         }
