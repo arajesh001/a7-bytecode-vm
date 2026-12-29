@@ -16,7 +16,8 @@ typedef enum {
     NODE_CALL,
     NODE_BLOCK,
     NODE_EXPR_STMT,
-    NODE_LOCAL
+    NODE_LOCAL,
+    NODE_ASSIGN
 } NodeKind;
 
 struct Node;
@@ -65,6 +66,10 @@ typedef struct Node {
             size_t length;
             struct Node* value;
         } local;
+        struct {
+            struct Node* target;
+            struct Node* value;
+        } assign;
     } as;
 } Node;
 
@@ -91,6 +96,8 @@ Node* make_block_node(int line_num, NodeList stmts);
 Node* make_expr_stmt_node(int line_num, Node* expr);
 
 Node* make_local_node(int line_num, const char* start, size_t length, Node* value);
+
+Node* make_assign_node(int line_num, Node* target, Node* value);
 
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node);

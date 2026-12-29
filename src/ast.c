@@ -121,6 +121,13 @@ Node* make_local_node(int line_num, const char* start, size_t length, Node* valu
     return node;
 }
 
+Node* make_assign_node(int line_num, Node* target, Node* value) {
+    Node* node = allocate(NODE_ASSIGN, line_num);
+    node->as.assign.target = target;
+    node->as.assign.value = value;
+    return node;
+}
+
 
 // op to symbol helper fn
 static const char* op_to_symbol(TokenType op) {
@@ -201,6 +208,14 @@ static void print_local(const Node* node) {
     printf(")");
 }
 
+static void print_assign(const Node* node) {
+    printf("(assign ");
+    print_node(node->as.assign.target);
+    printf(" ");
+    print_node(node->as.assign.value);
+    printf(")");
+}
+
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node) {
     if (node == NULL) {
@@ -240,6 +255,9 @@ void print_node(const Node* node) {
             break;
         case NODE_LOCAL:
             print_local(node);
+            break;
+        case NODE_ASSIGN:
+            print_assign(node);
             break;
     }
 }
@@ -289,6 +307,12 @@ static void free_local_node(Node* node) {
     free(node);
 }
 
+static void free_assign_node(Node* node) {
+    free_node(node->as.assign.target);
+    free_node(node->as.assign.value);
+    free(node);
+}
+
 void free_node(Node* node) {
     if (node == NULL) {
         return;
@@ -319,6 +343,9 @@ void free_node(Node* node) {
             break;
         case NODE_LOCAL:
             free_local_node(node);
+            break;
+        case NODE_ASSIGN:
+            free_assign_node(node);
             break;
     }
 }
