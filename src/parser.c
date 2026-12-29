@@ -294,8 +294,23 @@ static Node* if_stmt(Parser* p) {
     return make_if_node(line, cond, s_list, else_branch);
 }
 
+static Node* while_stmt(Parser* p) {
+    int line = p->prev.line_num;
+
+    // while cond
+    Node* cond = expression(p);
+
+    // block
+    Node* s_list = block(p);
+
+    return make_while_node(line, cond, s_list);
+}
+
 static Node* stmt(Parser* p) {
     // later: while, fn, return get checked here first
+    if (match(p, TOK_WHILE)) {
+        return while_stmt(p);
+    }
     if(match(p, TOK_IF)) {
         return if_stmt(p);
     }

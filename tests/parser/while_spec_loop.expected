@@ -1,0 +1,4 @@
+(local total 0)
+(local i 0)
+(while (< i 5) (block (assign total (+ total i)) (assign i (+ i 1))))
+(call print total)
