@@ -279,7 +279,16 @@ static Node* if_stmt(Parser* p) {
     // else branch
     Node* else_branch = NULL;
     if (match(p, TOK_ELSE)) {
-        else_branch = block(p);
+
+        // else if
+        if (match(p, TOK_IF)) {
+            else_branch = if_stmt(p);
+        }
+
+        // else
+        else {
+            else_branch = block(p);
+        }
     }
 
     return make_if_node(line, cond, s_list, else_branch);

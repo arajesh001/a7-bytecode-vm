@@ -136,6 +136,13 @@ Node* make_if_node(int line_num, Node* cond, Node* then_branch, Node* else_branc
     return node;
 }
 
+Node* make_while_node(int line_num, Node* cond, Node* body) {
+    Node* node = allocate(NODE_WHILE, line_num);
+    node->as.while_stmt.cond = cond;
+    node->as.while_stmt.body = body;
+    return node;
+}
+
 
 // op to symbol helper fn
 static const char* op_to_symbol(TokenType op) {
@@ -238,6 +245,14 @@ static void print_if(const Node* node) {
     printf(")");
 }
 
+static void print_while(const Node* node) {
+    printf("(while ");
+    print_node(node->as.while_stmt.cond);
+    printf(" ");
+    print_node(node->as.while_stmt.body);
+    printf(")");
+}
+
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node) {
     if (node == NULL) {
@@ -283,6 +298,9 @@ void print_node(const Node* node) {
             break;
         case NODE_IF:
             print_if(node);
+            break;
+        case NODE_WHILE:
+            print_while(node);
             break;
     }
 }
@@ -345,6 +363,12 @@ static void free_if_node(Node* node) {
     free(node);
 }
 
+static void free_while_node(Node* node) {
+    free_node(node->as.while_stmt.cond);
+    free_node(node->as.while_stmt.body);
+    free(node);
+}
+
 void free_node(Node* node) {
     if (node == NULL) {
         return;
@@ -381,6 +405,9 @@ void free_node(Node* node) {
             break;
         case NODE_IF:
             free_if_node(node);
+            break;
+        case NODE_WHILE:
+            free_while_node(node);
             break;
     }
 }

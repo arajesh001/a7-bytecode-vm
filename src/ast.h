@@ -18,7 +18,8 @@ typedef enum {
     NODE_EXPR_STMT,
     NODE_LOCAL,
     NODE_ASSIGN,
-    NODE_IF
+    NODE_IF,
+    NODE_WHILE
 } NodeKind;
 
 struct Node;
@@ -77,6 +78,10 @@ typedef struct Node {
             // NULL -->if no else
             struct Node* else_branch;
         } if_stmt;
+        struct {
+            struct Node* cond;
+            struct Node* body;
+        } while_stmt;
     } as;
 } Node;
 
@@ -108,6 +113,8 @@ Node* make_assign_node(int line_num, Node* target, Node* value);
 
 // else_branch --> 1) NULL, 2)block, 3)another if node
 Node* make_if_node(int line_num, Node* cond, Node* then_branch, Node* else_branch);
+
+Node* make_while_node(int line_num, Node* cond, Node* body);
 
 // CALLER has to print \n !!! --> for recursion
 void print_node(const Node* node);
