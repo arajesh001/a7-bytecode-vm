@@ -19,15 +19,23 @@ typedef enum {
 // {0} is a valid empty chunk
 typedef struct Chunk {
     uint8_t* code;
+    int* lines;     // lines[i] = src line of code[i]
     size_t count;
     size_t capacity;
-    // LATER--> line per code byte, constants (Values)
+
+    // consts--> grow separately from code
+    Value* constants;
+    size_t const_count;
+    size_t const_capacity;
 } Chunk;
 
 
-void chunk_append(Chunk* chunk, uint8_t byte);
+void chunk_append(Chunk* chunk, uint8_t byte, int line_num);
 
-// free the arrays + zero the chunk (NOT free the Chunk)
+// append const,ret idx
+size_t add_constant(Chunk* chunk, Value value);
+
+// free the arrs + zero chunk (NOT free Chunk)
 void free_chunk(Chunk* chunk);
 
 #endif
