@@ -270,14 +270,19 @@ static Node* block(Parser* p) {
 static Node* if_stmt(Parser* p) {
     int line = p->prev.line_num;
 
-    // cond
+    // if cond
     Node* cond = expression(p);
 
-    // block {...}
+    // if block {...}
     Node* s_list = block(p);
 
-    // no else for now
-    return make_if_node(line, cond, s_list, NULL);
+    // else branch
+    Node* else_branch = NULL;
+    if (match(p, TOK_ELSE)) {
+        else_branch = block(p);
+    }
+
+    return make_if_node(line, cond, s_list, else_branch);
 }
 
 static Node* stmt(Parser* p) {
