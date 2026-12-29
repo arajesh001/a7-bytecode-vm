@@ -28,4 +28,10 @@ Value make_nil_value(void);
 // CALLER has to print \n
 void print_value(Value value);
 
+// nil, false, 0
+bool is_falsy(Value value);
+
+// diff kinds; nvr eq (0 == false --> false)
+bool values_equal(Value a, Value b);
+
 #endif

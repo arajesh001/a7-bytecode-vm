@@ -34,3 +34,32 @@ void print_value(Value value) {
             break;
     }
 }
+
+bool is_falsy(Value value) {
+    switch (value.kind) {
+        case VAL_NUM:
+            return value.as.number == 0;
+        case VAL_BOOL:
+            return !value.as.boolean;
+        case VAL_NIL:
+            return true;
+    }
+    return false;
+}
+
+bool values_equal(Value a, Value b) {
+    if (a.kind != b.kind) {
+        return false;
+    }
+
+    // same kind from here
+    switch (a.kind) {
+        case VAL_NUM:
+            return a.as.number == b.as.number;
+        case VAL_BOOL:
+            return a.as.boolean == b.as.boolean;
+        case VAL_NIL:
+            return true;
+    }
+    return false;
+}
