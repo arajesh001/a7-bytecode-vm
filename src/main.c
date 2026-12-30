@@ -7,6 +7,8 @@
 #include "token.h"
 #include "ast.h"
 #include "parser.h"
+#include "chunk.h"
+#include "compiler.h"
 
 
 // allocates a string in the heap which caller has to free
@@ -147,21 +149,44 @@ static int ast_mode(const char* data) {
     return 0;
 }
 
+// rets exit code: 0 = ok, 65 = syntax error
+static int bytecode_mode(const char* data) {
+    Node* tree = parse(data);
+
+    // parse alr printed err
+    if (tree == NULL) {
+        return 65;
+    }
+
+    Chunk chunk = {0};
+    bool ok = compile(tree, &chunk);
+
+    // chunk doesnt point into tree
+    free_node(tree);
+
+    if (ok) {
+        print_chunk(&chunk);
+    }
+    free_chunk(&chunk);
+    return ok ? 0 : 65;
+}
+
 
 int main(int argc, char* argv[]) {
     // no input file OR flags
     // multiple flags NOT allowed (rn)
     if (argc != 3) {
-        fprintf(stderr, "usage: a7 --tokens|--ast file.a7\n");
+        fprintf(stderr, "usage: a7 --tokens|--ast|--bytecode file.a7\n");
         return 64;
     }
 
     // flags check
     bool is_tokens = strcmp(argv[1], "--tokens") == 0;
     bool is_ast = strcmp(argv[1], "--ast") == 0;
+    bool is_bytecode = strcmp(argv[1], "--bytecode") == 0;
 
     // no known flag
-    if (!is_tokens && !is_ast) {
+    if (!is_tokens && !is_ast && !is_bytecode) {
         fprintf(stderr, "a7: unknown flag: %s\n", argv[1]);
         return 64;
     }
@@ -183,6 +208,9 @@ int main(int argc, char* argv[]) {
     else if (is_ast) {
         // ast_mode(data);
         exit_code = ast_mode(data);
+    }
+    else if (is_bytecode) {
+        exit_code = bytecode_mode(data);
     }
 
     free(data);
