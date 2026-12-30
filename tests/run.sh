@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs each tests/**/X.a7 that has an X.expected; usage: tests/run.sh [binary]
-# The mode flag comes from the folder: tests/lexer -> --tokens, tests/parser -> --ast
-# tests/parser/errors must fail with exit code 65 (syntax error); everything else must exit 0
+# The mode flag comes from the folder: tests/lexer -> --tokens, tests/parser -> --ast,
+# tests/compiler -> --bytecode
+# tests/parser/errors and tests/compiler/errors must fail with exit code 65 (syntax error); everything else must exit 0
 # Optional RUNNER env var wraps each run, e.g. RUNNER="valgrind -q --leak-check=full --error-exitcode=1"
 
 BIN="${1:-build/$(uname -s | tr A-Z a-z)-debug/a7}"
@@ -23,6 +24,8 @@ while IFS= read -r src; do
         tests/lexer/*)  flag="--tokens" ;;
         tests/parser/errors/*) flag="--ast"; want_status=65 ;;
         tests/parser/*) flag="--ast" ;;
+        tests/compiler/errors/*) flag="--bytecode"; want_status=65 ;;
+        tests/compiler/*) flag="--bytecode" ;;
         *)
             echo "FAIL $src (no mode flag for this folder; add one in tests/run.sh)"
             fail=$((fail + 1))

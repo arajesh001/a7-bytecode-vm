@@ -1,0 +1,6 @@
+0000  line 1     OP_CONST     0  (8)
+0002  line 1     OP_CONST     1  (4)
+0004  line 1     OP_DIV
+0005  line 1     OP_CONST     2  (2)
+0007  line 1     OP_DIV
+0008  line 1     OP_RETURN
