@@ -1,5 +1,7 @@
 #include "compiler.h"
+#include "ast.h"
 #include "chunk.h"
+#include "token.h"
 #include "value.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -41,11 +43,37 @@ static void compile_expr(Compiler* c, const Node* node) {
 
         case NODE_UNARY: {
             // WIP (only - for now, ! is an err)
+            if (node->as.unary.op != TOK_MINUS) {
+                err(c, node->line_num, "! not implemented yet");
+                break;
+            }
+            compile_expr(c, node->as.unary.operand);
+            chunk_append(c->chunk, OP_NEG, node->line_num);
             break;
         }
 
         case NODE_BINARY: {
-            // WIP
+            // left first, so right ends up on top of the stack
+            compile_expr(c, node->as.binary.left);
+            compile_expr(c, node->as.binary.right);
+
+            switch (node->as.binary.op) {
+                case TOK_PLUS:
+                    chunk_append(c->chunk, OP_ADD, node->line_num);
+                    break;
+                case TOK_MINUS:
+                    chunk_append(c->chunk, OP_SUB, node->line_num);
+                    break;
+                case TOK_STAR:
+                    chunk_append(c->chunk, OP_MUL, node->line_num);
+                    break;
+                case TOK_SLASH:
+                    chunk_append(c->chunk, OP_DIV, node->line_num);
+                    break;
+                default:
+                    err(c, node->line_num, "operator not supported yet");
+                    break;
+            }
             break;
         }
 
