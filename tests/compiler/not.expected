@@ -1,3 +1,4 @@
 0000  line 1     OP_TRUE
 0001  line 1     OP_NOT
-0002  line 1     OP_RETURN
+0002  line 1     OP_POP
+0003  line 1     OP_RETURN

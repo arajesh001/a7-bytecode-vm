@@ -17,4 +17,5 @@
 0025  line 1     OP_SUB
 0026  line 1     OP_CONST     9  (10)
 0028  line 1     OP_ADD
-0029  line 1     OP_RETURN
+0029  line 1     OP_POP
+0030  line 1     OP_RETURN

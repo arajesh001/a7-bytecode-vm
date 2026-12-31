@@ -2,4 +2,5 @@
 0002  line 1     OP_CONST     1  (2)
 0004  line 1     OP_LT
 0005  line 1     OP_NOT
-0006  line 1     OP_RETURN
+0006  line 1     OP_POP
+0007  line 1     OP_RETURN
