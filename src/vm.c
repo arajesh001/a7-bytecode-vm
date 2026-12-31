@@ -140,6 +140,25 @@ bool run(const Chunk* chunk) {
                 }
                 break;
             }
+            case OP_EQ: {
+                Value l, r;
+                r = pop(&vm);
+                l = pop(&vm);
+                if (!push(&vm, make_boolean_value(values_equal(r, l)))) {return false;}
+                break;
+            }
+            case OP_LT: {
+                double left, right;
+                if (!pop_numbers(&vm, &left, &right)) {return false;}
+                if (!push(&vm, make_boolean_value(left < right))) {return false;}
+                break;
+            }
+            case OP_GT: {
+                double left, right;
+                if (!pop_numbers(&vm, &left, &right)) {return false;}
+                if (!push(&vm, make_boolean_value(left > right))) {return false;}
+                break;
+            }
         }
     }
 }
