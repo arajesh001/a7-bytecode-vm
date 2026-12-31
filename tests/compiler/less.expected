@@ -1,0 +1,4 @@
+0000  line 1     OP_CONST     0  (1)
+0002  line 1     OP_CONST     1  (2)
+0004  line 1     OP_LT
+0005  line 1     OP_RETURN
