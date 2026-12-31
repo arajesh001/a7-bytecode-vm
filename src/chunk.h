@@ -20,6 +20,7 @@ typedef enum {
     OP_EQ,
     OP_LT,
     OP_GT,
+    OP_PRINT,   // pop + print w/ newline
     OP_POP,     // discard top of stack
     OP_RETURN
 } OpCode;

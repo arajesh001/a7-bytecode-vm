@@ -83,6 +83,7 @@ static const char* opcode_to_name(OpCode op) {
         case OP_EQ:     return "OP_EQ";
         case OP_LT:     return "OP_LT";
         case OP_GT:     return "OP_GT";
+        case OP_PRINT:  return "OP_PRINT";
         case OP_POP:    return "OP_POP";
         case OP_RETURN: return "OP_RETURN";
     }
