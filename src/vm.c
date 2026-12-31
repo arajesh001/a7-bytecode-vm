@@ -73,10 +73,11 @@ bool run(const Chunk* chunk) {
                 if (!ok) {return false;}
                 break;
             }
-            case OP_RETURN:
+            case OP_RETURN: {
                 print_value(pop(&vm));
                 printf("\n");
                 return true;
+            }
             // LATER
             case OP_NEG: {
                 Value targ = pop(&vm);
@@ -115,6 +116,28 @@ bool run(const Chunk* chunk) {
                     return false;
                 }
                 if (!push(&vm, make_number_value(left / right))) {return false;}
+                break;
+            }
+            case OP_TRUE: {
+                if (!push(&vm, make_boolean_value(true))) {return false;}
+                break;
+            }
+            case OP_FALSE: {
+                if (!push(&vm, make_boolean_value(false))) {return false;}
+                break;
+            }
+            case OP_NIL: {
+                if (!push(&vm, make_nil_value())) {return false;}
+                break;
+            }
+            case OP_NOT: {
+                Value ans = pop(&vm);
+                if (is_falsy(ans)) {
+                    if (!push(&vm, make_boolean_value(true))) {return false;}
+                }
+                else {
+                    if (!push(&vm, make_boolean_value(false))) {return false;}
+                }
                 break;
             }
         }
