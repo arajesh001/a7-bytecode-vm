@@ -70,6 +70,27 @@ static void compile_expr(Compiler* c, const Node* node) {
                 case TOK_SLASH:
                     chunk_append(c->chunk, OP_DIV, node->line_num);
                     break;
+                case TOK_EQUAL_EQUAL:
+                    chunk_append(c->chunk, OP_EQ, node->line_num);
+                    break;
+                case TOK_BANG_EQUAL:
+                    chunk_append(c->chunk, OP_EQ, node->line_num);
+                    chunk_append(c->chunk, OP_NOT, node->line_num);
+                    break;
+                case TOK_LESS:
+                    chunk_append(c->chunk, OP_LT, node->line_num);
+                    break;
+                case TOK_LESS_EQUAL:
+                    chunk_append(c->chunk, OP_GT, node->line_num);
+                    chunk_append(c->chunk, OP_NOT, node->line_num);
+                    break;
+                case TOK_GREATER:
+                    chunk_append(c->chunk, OP_GT, node->line_num);
+                    break;
+                case TOK_GREATER_EQUAL:
+                    chunk_append(c->chunk, OP_LT, node->line_num);
+                    chunk_append(c->chunk, OP_NOT, node->line_num);
+                    break;
                 default:
                     err(c, node->line_num, "operator not supported yet");
                     break;

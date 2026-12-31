@@ -80,6 +80,9 @@ static const char* opcode_to_name(OpCode op) {
         case OP_TRUE:   return "OP_TRUE";
         case OP_FALSE:  return "OP_FALSE";
         case OP_NIL:    return "OP_NIL";
+        case OP_EQ:     return "OP_EQ";
+        case OP_LT:     return "OP_LT";
+        case OP_GT:     return "OP_GT";
         case OP_RETURN: return "OP_RETURN";
     }
     return "UNKNOWN";

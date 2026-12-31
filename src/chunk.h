@@ -17,6 +17,9 @@ typedef enum {
     OP_TRUE,    // literals push themselves--> no const needed
     OP_FALSE,
     OP_NIL,
+    OP_EQ,
+    OP_LT,
+    OP_GT,
     OP_RETURN
 } OpCode;
 
