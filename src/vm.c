@@ -43,6 +43,20 @@ static uint8_t read_byte(Vm* vm) {
     return cur;
 }
 
+// pops 2 operands, false = one isnt num (alr printed)
+static bool pop_numbers(Vm* vm, double* left, double* right) {
+    // right was pushed last --> comes off first
+    Value r = pop(vm);
+    Value l = pop(vm);
+    if (l.kind != VAL_NUM || r.kind != VAL_NUM) {
+        runtime_err(vm->chunk->lines[vm->ip-1], "operands must be numbers");
+        return false;
+    }
+    *left = l.as.number;
+    *right = r.as.number;
+    return true;
+}
+
 bool run(const Chunk* chunk) {
     Vm vm = {0};
     vm.chunk = chunk;
@@ -64,13 +78,45 @@ bool run(const Chunk* chunk) {
                 printf("\n");
                 return true;
             // LATER
-            case OP_NEG:
-            case OP_ADD:
-            case OP_SUB:
-            case OP_MUL:
-            case OP_DIV:
-                runtime_err(chunk->lines[vm.ip - 1], "operator not implemented yet");
-                return false;
+            case OP_NEG: {
+                Value targ = pop(&vm);
+                if (targ.kind != VAL_NUM) {
+                    runtime_err(vm.chunk->lines[vm.ip-1], "operand must be a number");
+                    return false;
+                }
+                targ.as.number *= -1;
+                bool ok = push(&vm, targ);
+                if (!ok) {return false;}
+                break;
+            }
+            case OP_ADD: {
+                double left, right;
+                if (!pop_numbers(&vm, &left, &right)) {return false;}
+                if (!push(&vm, make_number_value(left + right))) {return false;}
+                break;
+            }
+            case OP_SUB: {
+                double left, right;
+                if (!pop_numbers(&vm, &left, &right)) {return false;}
+                if (!push(&vm, make_number_value(left - right))) {return false;}
+                break;
+            }
+            case OP_MUL: {
+                double left, right;
+                if (!pop_numbers(&vm, &left, &right)) {return false;}
+                if (!push(&vm, make_number_value(left * right))) {return false;}
+                break;
+            }
+            case OP_DIV: {
+                double left, right;
+                if (!pop_numbers(&vm, &left, &right)) {return false;}
+                if (right == 0) {
+                    runtime_err(vm.chunk->lines[vm.ip-1], "division by zero");
+                    return false;
+                }
+                if (!push(&vm, make_number_value(left / right))) {return false;}
+                break;
+            }
         }
     }
 }
