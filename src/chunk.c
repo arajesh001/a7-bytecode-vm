@@ -76,6 +76,10 @@ static const char* opcode_to_name(OpCode op) {
         case OP_MUL:    return "OP_MUL";
         case OP_DIV:    return "OP_DIV";
         case OP_NEG:    return "OP_NEG";
+        case OP_NOT:    return "OP_NOT";
+        case OP_TRUE:   return "OP_TRUE";
+        case OP_FALSE:  return "OP_FALSE";
+        case OP_NIL:    return "OP_NIL";
         case OP_RETURN: return "OP_RETURN";
     }
     return "UNKNOWN";

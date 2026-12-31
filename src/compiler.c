@@ -42,13 +42,13 @@ static void compile_expr(Compiler* c, const Node* node) {
         }
 
         case NODE_UNARY: {
-            // WIP (only - for now, ! is an err)
-            if (node->as.unary.op != TOK_MINUS) {
-                err(c, node->line_num, "! not implemented yet");
-                break;
-            }
             compile_expr(c, node->as.unary.operand);
-            chunk_append(c->chunk, OP_NEG, node->line_num);
+            if (node->as.unary.op == TOK_BANG) {
+                chunk_append(c->chunk, OP_NOT, node->line_num);
+            }
+            else {
+                chunk_append(c->chunk, OP_NEG, node->line_num);
+            }
             break;
         }
 
@@ -77,9 +77,18 @@ static void compile_expr(Compiler* c, const Node* node) {
             break;
         }
 
-        // LATER
         case NODE_BOOL:
+            if (node->as.boolean) {
+                chunk_append(c->chunk, OP_TRUE, node->line_num);
+            }
+            else {
+                chunk_append(c->chunk, OP_FALSE, node->line_num);
+            }
+            break;
         case NODE_NIL:
+            chunk_append(c->chunk, OP_NIL, node->line_num);
+            break;
+        // LATER
         case NODE_VARIABLE:
         case NODE_STRING:
         case NODE_CALL:

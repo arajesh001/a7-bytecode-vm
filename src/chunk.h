@@ -13,6 +13,10 @@ typedef enum {
     OP_MUL,
     OP_DIV,
     OP_NEG,
+    OP_NOT,
+    OP_TRUE,    // literals push themselves--> no const needed
+    OP_FALSE,
+    OP_NIL,
     OP_RETURN
 } OpCode;
 
