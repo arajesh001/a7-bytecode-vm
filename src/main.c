@@ -9,6 +9,7 @@
 #include "parser.h"
 #include "chunk.h"
 #include "compiler.h"
+#include "vm.h"
 
 
 // allocates a string in the heap which caller has to free
@@ -171,12 +172,38 @@ static int bytecode_mode(const char* data) {
     return ok ? 0 : 65;
 }
 
+// rets exit code: 0 = ok, 65 = syntax error, 70 = runtime error
+static int run_mode(const char* data) {
+    Node* tree = parse(data);
+
+    // parse alr printed err
+    if (tree == NULL) {
+        return 65;
+    }
+
+    Chunk chunk = {0};
+    bool compiled = compile(tree, &chunk);
+
+    // chunk doesnt point into tree
+    free_node(tree);
+
+    // compile alr printed err
+    if (!compiled) {
+        free_chunk(&chunk);
+        return 65;
+    }
+
+    bool ok = run(&chunk);
+    free_chunk(&chunk);
+    return ok ? 0 : 70;
+}
+
 
 int main(int argc, char* argv[]) {
     // no input file OR flags
     // multiple flags NOT allowed (rn)
     if (argc != 3) {
-        fprintf(stderr, "usage: a7 --tokens|--ast|--bytecode file.a7\n");
+        fprintf(stderr, "usage: a7 --tokens|--ast|--bytecode|--run file.a7\n");
         return 64;
     }
 
@@ -184,9 +211,10 @@ int main(int argc, char* argv[]) {
     bool is_tokens = strcmp(argv[1], "--tokens") == 0;
     bool is_ast = strcmp(argv[1], "--ast") == 0;
     bool is_bytecode = strcmp(argv[1], "--bytecode") == 0;
+    bool is_run = strcmp(argv[1], "--run") == 0;
 
     // no known flag
-    if (!is_tokens && !is_ast && !is_bytecode) {
+    if (!is_tokens && !is_ast && !is_bytecode && !is_run) {
         fprintf(stderr, "a7: unknown flag: %s\n", argv[1]);
         return 64;
     }
@@ -211,6 +239,9 @@ int main(int argc, char* argv[]) {
     }
     else if (is_bytecode) {
         exit_code = bytecode_mode(data);
+    }
+    else if (is_run) {
+        exit_code = run_mode(data);
     }
 
     free(data);
