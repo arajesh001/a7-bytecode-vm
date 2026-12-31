@@ -5,6 +5,7 @@
 #include "value.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 typedef struct Compiler {
     Chunk* chunk;
@@ -18,6 +19,17 @@ static void err(Compiler* c, int line_num, const char* message) {
     }
     c->err_flag = true;
     fprintf(stderr, "SyntaxError: line %d: %s\n", line_num, message);
+}
+
+static void emit_byte(Compiler* c, uint8_t byte, int line_num) {
+    chunk_append(c->chunk, byte, line_num);
+}
+
+static bool is_print(const Node* callee) {
+    // memcmp since not null term.
+    return callee->kind == NODE_VARIABLE
+        && callee->as.variable.length == strlen("print")
+        && memcmp(callee->as.variable.start, "print", strlen("print")) == 0;
 }
 
 // RULE:leaves exactly 1 val on stack
@@ -35,8 +47,8 @@ static void compile_expr(Compiler* c, const Node* node) {
             }
 
             // 2 bytes--> opcode & const to push
-            chunk_append(c->chunk, OP_CONST, node->line_num);
-            chunk_append(c->chunk, idx, node->line_num);
+            emit_byte(c, OP_CONST, node->line_num);
+            emit_byte(c, idx, node->line_num);
 
             break;
         }
@@ -44,10 +56,10 @@ static void compile_expr(Compiler* c, const Node* node) {
         case NODE_UNARY: {
             compile_expr(c, node->as.unary.operand);
             if (node->as.unary.op == TOK_BANG) {
-                chunk_append(c->chunk, OP_NOT, node->line_num);
+                emit_byte(c, OP_NOT, node->line_num);
             }
             else {
-                chunk_append(c->chunk, OP_NEG, node->line_num);
+                emit_byte(c, OP_NEG, node->line_num);
             }
             break;
         }
@@ -59,37 +71,37 @@ static void compile_expr(Compiler* c, const Node* node) {
 
             switch (node->as.binary.op) {
                 case TOK_PLUS:
-                    chunk_append(c->chunk, OP_ADD, node->line_num);
+                    emit_byte(c, OP_ADD, node->line_num);
                     break;
                 case TOK_MINUS:
-                    chunk_append(c->chunk, OP_SUB, node->line_num);
+                    emit_byte(c, OP_SUB, node->line_num);
                     break;
                 case TOK_STAR:
-                    chunk_append(c->chunk, OP_MUL, node->line_num);
+                    emit_byte(c, OP_MUL, node->line_num);
                     break;
                 case TOK_SLASH:
-                    chunk_append(c->chunk, OP_DIV, node->line_num);
+                    emit_byte(c, OP_DIV, node->line_num);
                     break;
                 case TOK_EQUAL_EQUAL:
-                    chunk_append(c->chunk, OP_EQ, node->line_num);
+                    emit_byte(c, OP_EQ, node->line_num);
                     break;
                 case TOK_BANG_EQUAL:
-                    chunk_append(c->chunk, OP_EQ, node->line_num);
-                    chunk_append(c->chunk, OP_NOT, node->line_num);
+                    emit_byte(c, OP_EQ, node->line_num);
+                    emit_byte(c, OP_NOT, node->line_num);
                     break;
                 case TOK_LESS:
-                    chunk_append(c->chunk, OP_LT, node->line_num);
+                    emit_byte(c, OP_LT, node->line_num);
                     break;
                 case TOK_LESS_EQUAL:
-                    chunk_append(c->chunk, OP_GT, node->line_num);
-                    chunk_append(c->chunk, OP_NOT, node->line_num);
+                    emit_byte(c, OP_GT, node->line_num);
+                    emit_byte(c, OP_NOT, node->line_num);
                     break;
                 case TOK_GREATER:
-                    chunk_append(c->chunk, OP_GT, node->line_num);
+                    emit_byte(c, OP_GT, node->line_num);
                     break;
                 case TOK_GREATER_EQUAL:
-                    chunk_append(c->chunk, OP_LT, node->line_num);
-                    chunk_append(c->chunk, OP_NOT, node->line_num);
+                    emit_byte(c, OP_LT, node->line_num);
+                    emit_byte(c, OP_NOT, node->line_num);
                     break;
                 default:
                     err(c, node->line_num, "operator not supported yet");
@@ -100,20 +112,36 @@ static void compile_expr(Compiler* c, const Node* node) {
 
         case NODE_BOOL:
             if (node->as.boolean) {
-                chunk_append(c->chunk, OP_TRUE, node->line_num);
+                emit_byte(c, OP_TRUE, node->line_num);
             }
             else {
-                chunk_append(c->chunk, OP_FALSE, node->line_num);
+                emit_byte(c, OP_FALSE, node->line_num);
             }
             break;
         case NODE_NIL:
-            chunk_append(c->chunk, OP_NIL, node->line_num);
+            emit_byte(c, OP_NIL, node->line_num);
             break;
         // LATER
         case NODE_VARIABLE:
         case NODE_STRING:
-        case NODE_CALL:
             err(c, node->line_num, "expression not supported yet");
+            break;
+
+        case NODE_CALL:
+            // only print til functions exist
+            if (!is_print(node->as.call.callee)) {
+                err(c, node->line_num, "calls not supported yet");
+                break;
+            }
+            if (node->as.call.args.count != 1) {
+                err(c, node->line_num, "invalid number of arguments");
+                break;
+            }
+            compile_expr(c, node->as.call.args.arr[0]);
+            emit_byte(c, OP_PRINT, node->line_num);
+
+            // expr MUST leave a val
+            emit_byte(c, OP_NIL, node->line_num);
             break;
 
         // stmts, never inside an expression
@@ -128,19 +156,48 @@ static void compile_expr(Compiler* c, const Node* node) {
     }
 }
 
+// RULE: leaves the stack as it found it
+static void compile_stmt(Compiler* c, const Node* node) {
+    switch (node->kind) {
+        case NODE_EXPR_STMT:
+            compile_expr(c, node->as.expr_stmt.expr);
+            emit_byte(c, OP_POP, node->line_num);
+            break;
+        // LATER
+        case NODE_BLOCK:
+        case NODE_LOCAL:
+        case NODE_ASSIGN:
+        case NODE_IF:
+        case NODE_WHILE:
+            err(c, node->line_num, "statement not supported yet");
+            break;
+
+        // exprs, always wrapped in NODE_EXPR_STMT
+        case NODE_NUMBER:
+        case NODE_UNARY:
+        case NODE_BINARY:
+        case NODE_BOOL:
+        case NODE_NIL:
+        case NODE_VARIABLE:
+        case NODE_STRING:
+        case NODE_CALL:
+            err(c, node->line_num, "expected statement");
+            break;
+    }
+}
+
 bool compile(const Node* tree, Chunk* chunk) {
     Compiler c = {0};
     c.chunk = chunk;
 
-    // TEMP --> only 1 expr stmt til stmts compiled
     const NodeList* stmts = &tree->as.block.stmts;
-    if (stmts->count != 1 || stmts->arr[0]->kind != NODE_EXPR_STMT) {
-        err(&c, tree->line_num, "only one expression supported for now");
-        return false;
+    for (size_t i = 0; i < stmts->count; i++) {
+        if (c.err_flag) {
+            break;
+        }
+        const Node* stmt = stmts->arr[i];
+        compile_stmt(&c, stmt);
     }
-
-    const Node* stmt = stmts->arr[0];
-    compile_expr(&c, stmt->as.expr_stmt.expr);
-    chunk_append(chunk, OP_RETURN, stmt->line_num);
+    emit_byte(&c, OP_RETURN, tree->line_num);
     return !c.err_flag;
 }

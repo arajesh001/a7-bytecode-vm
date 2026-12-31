@@ -74,9 +74,16 @@ bool run(const Chunk* chunk) {
                 break;
             }
             case OP_RETURN: {
+                return true;
+            }
+            case OP_PRINT: {
                 print_value(pop(&vm));
                 printf("\n");
-                return true;
+                break;
+            }
+            case OP_POP: {
+                pop(&vm);
+                break;
             }
             // LATER
             case OP_NEG: {
