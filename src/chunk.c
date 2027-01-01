@@ -83,6 +83,8 @@ static const char* opcode_to_name(OpCode op) {
         case OP_EQ:     return "OP_EQ";
         case OP_LT:     return "OP_LT";
         case OP_GT:     return "OP_GT";
+        case OP_GET_LOCAL: return "OP_GET_LOCAL";
+        case OP_SET_LOCAL: return "OP_SET_LOCAL";
         case OP_PRINT:  return "OP_PRINT";
         case OP_POP:    return "OP_POP";
         case OP_RETURN: return "OP_RETURN";
@@ -105,6 +107,12 @@ void print_chunk(const Chunk* chunk) {
             printf("%-10s %3d  (", opcode_to_name(op), idx);
             print_value(chunk->constants[idx]);
             printf(")\n");
+            i += 2;
+        }
+
+        // locals--> 2 bytes(opcode, slot)
+        else if (op == OP_GET_LOCAL || op == OP_SET_LOCAL) {
+            printf("%-12s %d\n", opcode_to_name(op), chunk->code[i + 1]);
             i += 2;
         }
 

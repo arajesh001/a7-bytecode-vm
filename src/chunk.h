@@ -20,6 +20,8 @@ typedef enum {
     OP_EQ,
     OP_LT,
     OP_GT,
+    OP_GET_LOCAL,   // followed by 1 byte-->slot to copy to top
+    OP_SET_LOCAL,   // followed by 1 byte-->slot to store into
     OP_PRINT,   // pop + print w/ newline
     OP_POP,     // discard top of stack
     OP_RETURN
