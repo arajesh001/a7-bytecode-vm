@@ -1,0 +1,6 @@
+0000  line 1     OP_CONST     0  (5)
+0002  line 2     OP_GET_LOCAL 0
+0004  line 2     OP_CONST     1  (1)
+0006  line 2     OP_ADD
+0007  line 2     OP_SET_LOCAL 0
+0009  line 1     OP_RETURN

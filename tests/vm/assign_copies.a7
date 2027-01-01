@@ -1,0 +1,7 @@
+// a = b copies the value, so changing b leaves a alone
+local a = 1;
+local b = 2;
+a = b;
+b = 9;
+print(a);
+print(b);
