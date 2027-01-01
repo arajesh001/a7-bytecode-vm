@@ -205,10 +205,17 @@ static void compile_stmt(Compiler* c, const Node* node) {
             c->locals[c->locals_count].length = node->as.local.length;
             c->locals_count++;
             break;
-        case NODE_ASSIGN:
-            err(c, node->line_num, "assignment not supported yet");
+        case NODE_ASSIGN: {
+            int idx = local_idx(c, node->as.assign.target->as.variable.start, node->as.assign.target->as.variable.length);
+            if (idx == -1) {
+                err(c, node->line_num, "assignment to undeclared variable");
+                break;
+            }
+            compile_expr(c, node->as.assign.value);
+            emit_byte(c, OP_SET_LOCAL, node->line_num);
+            emit_byte(c, idx, node->line_num);
             break;
-
+        }
         // LATER
         case NODE_BLOCK:
         case NODE_IF:
