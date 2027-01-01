@@ -1,0 +1,6 @@
+// reading copies, so x survives
+local x = 5;
+x;
+-x;
+print(-x * x);
+print(x);

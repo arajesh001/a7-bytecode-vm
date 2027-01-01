@@ -1,0 +1,7 @@
+// same length or same prefix, different names
+local ab = 1;
+local ac = 2;
+local a = 3;
+print(ab);
+print(ac);
+print(a);

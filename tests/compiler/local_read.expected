@@ -1,0 +1,7 @@
+0000  line 1     OP_CONST     0  (1)
+0002  line 2     OP_CONST     1  (2)
+0004  line 3     OP_GET_LOCAL 1
+0006  line 3     OP_PRINT
+0007  line 3     OP_NIL
+0008  line 3     OP_POP
+0009  line 1     OP_RETURN

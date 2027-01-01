@@ -1,0 +1,6 @@
+local x = nil;
+local y = true;
+local z = print(y);
+print(x);
+print(!y);
+print(z);

@@ -1,0 +1,4 @@
+local x = 5;
+local y = 7;
+print(x + y);
+print(x);
