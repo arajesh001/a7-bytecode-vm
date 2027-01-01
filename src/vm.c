@@ -76,6 +76,18 @@ bool run(const Chunk* chunk) {
             case OP_RETURN: {
                 return true;
             }
+            case OP_GET_LOCAL: {
+                uint8_t idx = read_byte(&vm);
+                bool ok = push(&vm, vm.stack[idx]);
+                if (!ok) {return false;}
+                break;
+            }
+            case OP_SET_LOCAL: {
+                uint8_t idx = read_byte(&vm);
+                Value ans = pop(&vm);
+                vm.stack[idx] = ans;
+                break;
+            }
             case OP_PRINT: {
                 print_value(pop(&vm));
                 printf("\n");

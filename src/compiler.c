@@ -7,9 +7,18 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define MAX_LOCALS 256
+
+typedef struct Local {
+    const char* start;
+    size_t length;
+} Local;
+
 typedef struct Compiler {
     Chunk* chunk;
     bool err_flag;
+    Local locals[MAX_LOCALS];
+    int locals_count;
 } Compiler;
 
 // only prints first err (same as parser)
@@ -30,6 +39,16 @@ static bool is_print(const Node* callee) {
     return callee->kind == NODE_VARIABLE
         && callee->as.variable.length == strlen("print")
         && memcmp(callee->as.variable.start, "print", strlen("print")) == 0;
+}
+
+static int local_idx(Compiler* c, const char* start, size_t length) {
+    for (int i = c->locals_count - 1; i >= 0; i--) {
+        if (c->locals[i].length == length
+            && memcmp(c->locals[i].start, start, length) == 0) {
+                return i;
+            }
+    }
+    return -1;
 }
 
 // RULE:leaves exactly 1 val on stack
@@ -122,7 +141,16 @@ static void compile_expr(Compiler* c, const Node* node) {
             emit_byte(c, OP_NIL, node->line_num);
             break;
         // LATER
-        case NODE_VARIABLE:
+        case NODE_VARIABLE: {
+            int idx = local_idx(c, node->as.variable.start, node->as.variable.length);
+            if (idx == -1) {
+                err(c, node->line_num, "undeclared variable");
+                break;
+            }
+            emit_byte(c, OP_GET_LOCAL, node->line_num);
+            emit_byte(c, idx, node->line_num);
+            break;
+        }
         case NODE_STRING:
             err(c, node->line_num, "expression not supported yet");
             break;
@@ -163,10 +191,26 @@ static void compile_stmt(Compiler* c, const Node* node) {
             compile_expr(c, node->as.expr_stmt.expr);
             emit_byte(c, OP_POP, node->line_num);
             break;
+        case NODE_LOCAL:
+            if (local_idx(c, node->as.local.start, node->as.local.length) != -1) {
+                err(c, node->line_num, "variable already declared");
+                break;
+            }
+            if (c->locals_count == MAX_LOCALS) {
+                err(c, node->line_num, "too many local variables");
+                break;
+            }
+            compile_expr(c, node->as.local.value);
+            c->locals[c->locals_count].start = node->as.local.start;
+            c->locals[c->locals_count].length = node->as.local.length;
+            c->locals_count++;
+            break;
+        case NODE_ASSIGN:
+            err(c, node->line_num, "assignment not supported yet");
+            break;
+
         // LATER
         case NODE_BLOCK:
-        case NODE_LOCAL:
-        case NODE_ASSIGN:
         case NODE_IF:
         case NODE_WHILE:
             err(c, node->line_num, "statement not supported yet");
