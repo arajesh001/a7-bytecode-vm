@@ -22,6 +22,10 @@ typedef enum {
     OP_GT,
     OP_GET_LOCAL,   // followed by 1 byte-->slot to copy to top
     OP_SET_LOCAL,   // followed by 1 byte-->slot to store into
+    // jumps--> followed by 2 bytes (high, low) = distance from the NEXT instruction
+    OP_JUMP,            // forward, always
+    OP_JUMP_IF_FALSE,   // forward, only if top of stack is falsy
+    OP_LOOP,            // backward, always
     OP_PRINT,   // pop + print w/ newline
     OP_POP,     // discard top of stack
     OP_RETURN

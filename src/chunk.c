@@ -85,6 +85,9 @@ static const char* opcode_to_name(OpCode op) {
         case OP_GT:     return "OP_GT";
         case OP_GET_LOCAL: return "OP_GET_LOCAL";
         case OP_SET_LOCAL: return "OP_SET_LOCAL";
+        case OP_JUMP:   return "OP_JUMP";
+        case OP_JUMP_IF_FALSE: return "OP_JUMP_IF_FALSE";
+        case OP_LOOP:   return "OP_LOOP";
         case OP_PRINT:  return "OP_PRINT";
         case OP_POP:    return "OP_POP";
         case OP_RETURN: return "OP_RETURN";
@@ -114,6 +117,15 @@ void print_chunk(const Chunk* chunk) {
         else if (op == OP_GET_LOCAL || op == OP_SET_LOCAL) {
             printf("%-12s %d\n", opcode_to_name(op), chunk->code[i + 1]);
             i += 2;
+        }
+
+        // jumps--> 3 bytes(opcode, high, low), prints where it lands
+        else if (op == OP_JUMP || op == OP_JUMP_IF_FALSE || op == OP_LOOP) {
+            size_t dist = ((size_t)chunk->code[i + 1] << 8) | chunk->code[i + 2];
+            size_t next = i + 3;
+            size_t target = (op == OP_LOOP) ? next - dist : next + dist;
+            printf("%-16s -> %04zu\n", opcode_to_name(op), target);
+            i += 3;
         }
 
         // everything else: 1 byte
