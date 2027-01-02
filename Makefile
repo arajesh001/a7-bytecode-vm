@@ -10,7 +10,7 @@ SRCS := $(shell find src -name '*.c')
 OBJS := $(SRCS:%.c=$(BUILD)/%.o)
 DEPS := $(OBJS:.o=.d)
 
-WARN   := -Wall -Wextra -Wpedantic -Wshadow
+WARN   := -Wall -Wextra -Wpedantic -Wshadow -Wimplicit-fallthrough
 CFLAGS := -std=c11 $(WARN) -Isrc -MMD -MP
 
 ifeq ($(MODE),debug)
